@@ -7,11 +7,11 @@ val buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
 val ytdl = "0.18.1"
 
 android {
-    namespace = "com.ngerchev.ulov"
+    namespace = "com.ngerchev.link2media"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.ngerchev.ulov"
+        applicationId = "com.ngerchev.link2media"
         minSdk = 29
         targetSdk = 34
         versionCode = buildNumber
@@ -23,9 +23,9 @@ android {
     // One fixed key for every build, so each new version installs over the previous one.
     signingConfigs {
         create("fixed") {
-            storeFile = rootProject.file("app/ulov.keystore")
+            storeFile = rootProject.file("app/link2media.keystore")
             storePassword = "android"
-            keyAlias = "ulov"
+            keyAlias = "link2media"
             keyPassword = "android"
         }
     }
