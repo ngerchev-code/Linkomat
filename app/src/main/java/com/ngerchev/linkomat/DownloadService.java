@@ -25,6 +25,7 @@ public class DownloadService extends Service {
     /** Call off the main thread. */
     static void cancel(Context c, String id) {
         Store.set(c, id, true, "state", "cancel", "phase", null);
+        Tools.kill(id);
         try { YoutubeDL.getInstance().destroyProcessById(id); } catch (Exception ignored) { }
     }
 
@@ -61,7 +62,8 @@ public class DownloadService extends Service {
                 }
             }
             String id = next.optString("id");
-            Engine.run(this, next, () -> tick(id));
+            if (next.optString("op").isEmpty()) Engine.run(this, next, () -> tick(id));
+            else Tools.run(this, next, () -> tick(id));
             finished(id);
         }
     }
@@ -83,7 +85,8 @@ public class DownloadService extends Service {
         String t = Store.field(this, id, "title");
         Notification n = base("done")
                 .setContentTitle(t.isEmpty() ? "Линкомат" : t)
-                .setContentText(ok ? ("mp3".equals(Store.field(this, id, "kind")) ? "MP3 е в Музика / Линкомат" : "MP4 е във Филми / Линкомат")
+                .setContentText(ok ? ("mp3".equals(Store.field(this, id, "kind")) ? "MP3 е в Музика / Линкомат"
+                        : "img".equals(Store.field(this, id, "kind")) ? "Снимките са в Снимки / Линкомат" : "MP4 е във Филми / Линкомат")
                         : Store.field(this, id, "err"))
                 .setAutoCancel(true).build();
         getSystemService(NotificationManager.class).notify(id.hashCode(), n);

@@ -89,9 +89,8 @@ final class Engine {
             }
             if (wasCancelled(c, id)) return;
 
-            boolean mp3 = "mp3".equals(item.optString("kind"));
             if (files.isEmpty()) {
-                                Store.set(c, id, true, "state", "fail", "err", explain(error), "detail", tail(error));
+                Store.set(c, id, true, "state", "fail", "err", explain(error), "detail", tail(error));
                 return;
             }
             Store.set(c, id, false, "phase", "Записва в телефона", "pct", 100);
@@ -100,7 +99,7 @@ final class Engine {
             long size = 0;
             for (File f : files) {
                 size += f.length();
-                uris.put(publish(c, f, mp3).toString());
+                uris.put(publish(c, f, item.optString("kind")).toString());
             }
             String title = Store.field(c, id, "title");
             if (title.isEmpty()) title = files.get(0).getName().replaceFirst("\\.[^.]+$", "");
@@ -197,6 +196,95 @@ final class Engine {
         }
     }
 
+    // ---- what is said in a video ----
+
+    private static File textFile(Context c, String id, String want) { return new File(c.getFilesDir(), "text/" + id + "." + want + ".json"); }
+
+    /** Saved text, or null. */
+    static String savedText(Context c, String id, String want) {
+        try { return read(textFile(c, id, want)); } catch (IOException e) { return null; }
+    }
+
+    static void dropText(Context c, String id) {
+        textFile(c, id, "bg").delete();
+        textFile(c, id, "orig").delete();
+    }
+
+    /** Gets the site's subtitles: {lang, auto, segs}. {none: true} when it has none; null on a failure. Off the main thread. */
+    static String fetchText(Context c, String id, String want) {
+        File dir = new File(c.getCacheDir(), "text-" + id + "-" + want);
+        try {
+            init(c);
+            String url = Store.field(c, id, "url");
+            final String[] found = {null};
+            execute(url, Options.captionList(), "text-" + id + want, line -> {
+                if (line.startsWith(META)) found[0] = line.substring(META.length());
+            });
+            if (found[0] == null) return null;
+            String[] k = Captions.pick(new JSONObject(found[0]), want);
+            if (k == null) return "{\"none\":true}";
+            wipe(dir);
+            if (!dir.mkdirs()) return null;
+            execute(url, Options.captions(dir.getPath(), k[0], k[1].equals("auto")), "text-" + id + want, line -> { });
+            File[] got = dir.listFiles();
+            if (got == null || got.length == 0) return null;
+            JSONArray segs = Captions.read(read(got[0]));
+            if (segs.length() == 0) return "{\"none\":true}";
+            String j = new JSONObject().put("lang", k[0]).put("auto", k[1].equals("auto")).put("segs", segs).toString();
+            File to = textFile(c, id, want);
+            to.getParentFile().mkdirs();
+            try (OutputStream o = new java.io.FileOutputStream(to)) { o.write(j.getBytes("UTF-8")); }
+            return j;
+        } catch (Exception e) {
+            return null;
+        } finally {
+            wipe(dir);
+        }
+    }
+
+    /** {item id: {s, t}} with the first place where the words are said. */
+    static String search(Context c, String words) {
+        JSONObject out = new JSONObject();
+        String q = words.trim().toLowerCase(Locale.ROOT);
+        File[] l = new File(c.getFilesDir(), "text").listFiles();
+        if (q.length() < 2 || l == null) return "{}";
+        for (File f : l) try {
+            String[] n = f.getName().split("\\.");
+            String all = read(f);
+            if (out.has(n[0])) continue;
+            JSONArray segs = new JSONObject(all).getJSONArray("segs");
+            for (int i = 0; i < segs.length(); i++) {
+                JSONObject g = segs.getJSONObject(i);
+                if (!g.optString("t").toLowerCase(Locale.ROOT).contains(q)) continue;
+                out.put(n[0], g.put("want", n[1]));
+                break;
+            }
+        } catch (Exception ignored) { }
+        return out.toString();
+    }
+
+    private interface Line { void on(String line); }
+
+    private static void execute(String url, List<String[]> options, String process, Line l) throws Exception {
+        YoutubeDLRequest r = new YoutubeDLRequest(url);
+        for (String[] o : options) {
+            if (o.length == 1) r.addOption(o[0]); else r.addOption(o[0], o[1]);
+        }
+        YoutubeDL.getInstance().execute(r, process, false, (p, eta, line) -> {
+            l.on(line);
+            return Unit.INSTANCE;
+        });
+    }
+
+    private static String read(File f) throws IOException {
+        try (InputStream in = new FileInputStream(f)) {
+            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+            byte[] b = new byte[16384];
+            for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
+            return o.toString("UTF-8");
+        }
+    }
+
     private static String cut(String s, int max) { return s.length() > max ? s.substring(0, max) + "…" : s; }
 
     private static boolean wasCancelled(Context c, String id) {
@@ -234,14 +322,17 @@ final class Engine {
         return s.length() > 600 ? s.substring(0, 600) + "…" : s;
     }
 
-    private static Uri publish(Context c, File f, boolean mp3) throws IOException {
+    /** Puts a finished file in Music, Movies or Pictures / Линкомат. kind: mp3, mp4 or img. */
+    static Uri publish(Context c, File f, String kind) throws IOException {
+        boolean mp3 = "mp3".equals(kind), img = "img".equals(kind);
         ContentResolver cr = c.getContentResolver();
         ContentValues v = new ContentValues();
         v.put(MediaStore.MediaColumns.DISPLAY_NAME, f.getName());
-        v.put(MediaStore.MediaColumns.MIME_TYPE, mp3 ? "audio/mpeg" : "video/mp4");
-        v.put(MediaStore.MediaColumns.RELATIVE_PATH, (mp3 ? Environment.DIRECTORY_MUSIC : Environment.DIRECTORY_MOVIES) + "/Линкомат");
+        v.put(MediaStore.MediaColumns.MIME_TYPE, mp3 ? "audio/mpeg" : img ? "image/jpeg" : "video/mp4");
+        v.put(MediaStore.MediaColumns.RELATIVE_PATH, (mp3 ? Environment.DIRECTORY_MUSIC : img ? Environment.DIRECTORY_PICTURES : Environment.DIRECTORY_MOVIES) + "/Линкомат");
         v.put(MediaStore.MediaColumns.IS_PENDING, 1);
         Uri base = mp3 ? MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                : img ? MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
                 : MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
         Uri u = cr.insert(base, v);
         if (u == null) throw new IOException("MediaStore insert failed");
