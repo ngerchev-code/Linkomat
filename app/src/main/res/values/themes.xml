@@ -1,0 +1,11 @@
+<resources>
+    <color name="sky">#FFBFD9DD</color>
+    <color name="deep">#FF0A2F3A</color>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/sky</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/deep</item>
+        <item name="android:windowBackground">@color/sky</item>
+        <item name="android:colorAccent">#FFE8501C</item>
+    </style>
+</resources>

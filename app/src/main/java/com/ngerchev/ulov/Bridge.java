@@ -1,0 +1,122 @@
+package com.ngerchev.ulov;
+
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Intent;
+import android.net.Uri;
+import android.webkit.JavascriptInterface;
+import android.widget.Toast;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.UUID;
+
+/** What the interface (assets/www/index.html) can ask the phone to do. */
+final class Bridge {
+    private final MainActivity a;
+
+    Bridge(MainActivity a) { this.a = a; }
+
+    @JavascriptInterface
+    public String items() { return Store.json(a); }
+
+    @JavascriptInterface
+    public void start(String url, String kind, String q) {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("id", UUID.randomUUID().toString());
+            o.put("url", url);
+            o.put("kind", "mp3".equals(kind) ? "mp3" : "mp4");
+            o.put("q", q);
+            o.put("state", "queued");
+            o.put("t", System.currentTimeMillis());
+            Store.add(a, o);
+        } catch (Exception e) { return; }
+        a.runOnUiThread(() -> {
+            a.askNotifications();
+            DownloadService.kick(a);
+        });
+    }
+
+    @JavascriptInterface
+    public void retry(String id) {
+        Store.set(a, id, true, "state", "queued", "err", null, "detail", null, "pct", 0);
+        a.runOnUiThread(() -> DownloadService.kick(a));
+    }
+
+    @JavascriptInterface
+    public void cancel(String id) { new Thread(() -> DownloadService.cancel(a, id)).start(); }
+
+    @JavascriptInterface
+    public String clipboard() {
+        ClipboardManager cm = a.getSystemService(ClipboardManager.class);
+        ClipData d = cm.getPrimaryClip();
+        if (d == null || d.getItemCount() == 0) return "";
+        CharSequence s = d.getItemAt(0).coerceToText(a);
+        return s == null ? "" : s.toString();
+    }
+
+    private ArrayList<Uri> uris(String id) {
+        ArrayList<Uri> l = new ArrayList<>();
+        JSONObject o = Store.find(a, id);
+        JSONArray u = o == null ? null : o.optJSONArray("uris");
+        for (int i = 0; u != null && i < u.length(); i++) l.add(Uri.parse(u.optString(i)));
+        return l;
+    }
+
+    private String mime(String id) { return "mp3".equals(Store.field(a, id, "kind")) ? "audio/mpeg" : "video/mp4"; }
+
+    @JavascriptInterface
+    public void open(String id) {
+        ArrayList<Uri> l = uris(id);
+        if (l.isEmpty()) return;
+        Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(l.get(0), mime(id)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        go(i);
+    }
+
+    @JavascriptInterface
+    public void share(String id) {
+        ArrayList<Uri> l = uris(id);
+        if (l.isEmpty()) return;
+        Intent i;
+        if (l.size() == 1) i = new Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, l.get(0));
+        else i = new Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, l);
+        ClipData cd = ClipData.newRawUri("", l.get(0));
+        for (int k = 1; k < l.size(); k++) cd.addItem(new ClipData.Item(l.get(k)));
+        i.setClipData(cd);
+        i.setType(mime(id)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        go(Intent.createChooser(i, null));
+    }
+
+    private void go(Intent i) {
+        a.runOnUiThread(() -> {
+            try { a.startActivity(i); }
+            catch (Exception e) { Toast.makeText(a, "Няма приложение, което да отвори файла.", Toast.LENGTH_LONG).show(); }
+        });
+    }
+
+    /** Removes the entry; with files=true also deletes the files this app saved. */
+    @JavascriptInterface
+    public void remove(String id, boolean files) {
+        if (files) for (Uri u : uris(id)) {
+            try { a.getContentResolver().delete(u, null, null); } catch (Exception ignored) { }
+        }
+        Store.remove(a, id);
+    }
+
+    @JavascriptInterface
+    public String version() { return BuildConfig.VERSION_NAME; }
+
+    @JavascriptInterface
+    public String engine() { return Engine.version(a); }
+
+    @JavascriptInterface
+    public void updateEngine() {
+        new Thread(() -> {
+            boolean fresh = Engine.update(a.getApplicationContext(), 0, false);
+            a.js("window.onEngine&&window.onEngine(" + fresh + ")");
+        }).start();
+    }
+}
