@@ -48,6 +48,8 @@ h1{font:800 54px/.9 X,sans-serif;letter-spacing:-.5px}
 .wave{display:block;width:100%;height:23px;margin-top:-2px;position:relative;background:linear-gradient(var(--sky) 3px,var(--deep) 3px);flex:none}
 
 .water{flex:1;position:relative;padding:0 18px 40px}
+.upd{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:12px 0 12px 14px;margin:14px 0 4px;background:var(--deep2);font-weight:600;line-height:1.3}
+.upd button{flex:none;min-height:48px;padding:0 14px;font-weight:700;color:var(--sky);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
 .none{padding:44px 0 0 0;display:flex;gap:22px}
 .none svg{width:84px;height:84px;flex:none}
 .none p{padding-top:8px;color:var(--mute);max-width:30ch}
@@ -99,7 +101,7 @@ h1{font:800 54px/.9 X,sans-serif;letter-spacing:-.5px}
   <button class="dl" id="dl"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3v14M7.500 11.500L14 18l6.500-6.500M4 24.500h20" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="dlt">Свали</span></button>
 </header>
 <svg class="wave" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H400V10C367 2 333 2 300 10S233 18 200 10 133 2 100 10 33 18 0 10Z" fill="#7ff0cf"/></svg>
-<main class="water" id="water"><div id="list"></div>
+<main class="water" id="water"><div class="upd" id="up" hidden role="status"><span id="upt"></span><button id="upb"></button></div><div id="list"></div>
   <div class="none" id="none"><svg viewBox="16 18 68 64" fill="none" aria-hidden="true"><path d="M48 19.8A30.2 30.2 0 0 0 48 80.2" stroke="#7ff0cf" stroke-width="3.600"/><path d="M48 27.2A22.8 22.8 0 0 0 48 72.8" stroke="#7ff0cf" stroke-width="3.600"/><path d="M48 34.6A15.4 15.4 0 0 0 48 65.4" stroke="#7ff0cf" stroke-width="3.600"/><path d="M48 42A8 8 0 0 0 48 58Z" fill="#7ff0cf"/><path d="M52 18A32 32 0 0 1 52 82Z" fill="#7ff0cf"/><path d="M59 40L73 50L59 60Z" fill="#3a0520" stroke="#3a0520" stroke-width="3.500" stroke-linejoin="round"/></svg>
   <p><b>Още няма файлове</b>В YouTube, TikTok, Instagram или Facebook натисни „Споделяне“ и избери Линкомат. Или копирай линка и го постави горе.</p></div>
 </main>
@@ -110,7 +112,7 @@ h1{font:800 54px/.9 X,sans-serif;letter-spacing:-.5px}
   <section><h3>Къде са файловете</h3><p>MP3 се записват в Музика / Линкомат, а MP4 във Филми / Линкомат. Виждат се и в Галерия, и в музикалния плейър.</p></section>
   <section><h3>Какво може да се сваля</h3><p>Публични видеа и звук от сайтове, които yt-dlp поддържа. Профили със заключен достъп, платени платформи и предавания на живо не се свалят.</p></section>
   <section><h3>Права</h3><p>Сваляй свои публикации, свободно съдържание или такова, за което имаш разрешение. Условията на повечето сайтове ограничават свалянето.</p></section>
-  <section style="border:0"><p id="ver"></p></section>
+  <section style="border:0"><h3>Версия</h3><p>Линкомат се обновява сам. Списъкът и свалените файлове се запазват.</p><p id="ver"></p><p id="vern" role="status"></p><button class="big" id="chk">Провери за нова версия</button></section>
 </div>
 
 <script>
@@ -209,6 +211,19 @@ function closeSheet(){ $('sheet').hidden=true }
 function engine(extra){ const v=A.engine(); $('eng').textContent=(v?'Версия: '+v+'. ':'')+(extra||'') }
 window.onEngine=fresh=>{ $('upd').disabled=false; $('upd').textContent='Обнови сега'; engine(fresh?'Обновен.':'Няма по-нова версия или няма връзка.') };
 
+function upd(u){
+  const s=u.state, mb=size(u.size||0), b=$('upb'); $('up').hidden=s==='none'; if(s==='none') return;
+  $('upt').textContent={loading:'Тегля версия '+u.version+' · '+u.pct+'%',offer:'Има нова версия '+u.version+' ('+mb+')',ready:'Версия '+u.version+' е готова',installing:'Инсталира версия '+u.version+'…',error:'Обновяването не се получи.'}[s]||'';
+  b.hidden=s==='loading'||s==='installing'; b.textContent={offer:'Изтегли',ready:'Инсталирай',error:'Опитай пак'}[s]||'';
+  b.onclick=()=>s==='ready'?A.installUpdate():A.checkUpdates();
+  $('vern').textContent='';
+}
+window.onUpdate=upd;
+// A new page waits if the user is in the middle of something; it then shows at the next start.
+window.onWebUpdate=()=>{ if(!$('url').value&&document.activeElement!==$('url')&&arm===null){ try{ sessionStorage.setItem('fresh','1') }catch(e){} A.reloadUi() } };
+window.onNoUpdate=err=>{ $('vern').textContent=err?'Няма връзка. Опитай по-късно.':'Имаш най-новата версия.' };
+$('chk').onclick=()=>{ $('vern').textContent='Проверявам…'; A.checkUpdates() };
+
 $('url').oninput=seen;
 $('url').onkeydown=e=>{ if(e.key==='Enter') $('url').blur() };
 $('paste').onclick=()=>{ const u=pick(A.clipboard()); if(u){ $('url').value=u; seen() } else note('В копираното няма линк.',true) };
@@ -219,6 +234,9 @@ $('gear').onclick=()=>{ $('sheet').hidden=false; engine(); $('ver').textContent=
 $('close').onclick=closeSheet;
 $('upd').onclick=()=>{ $('upd').disabled=true; $('upd').textContent='Обновява…'; A.updateEngine() };
 refresh();
+try{ upd(JSON.parse(A.updateInfo())) }catch(e){}
+try{ if(sessionStorage.getItem('fresh')){ sessionStorage.removeItem('fresh'); note('Линкомат се обнови до '+A.version()+'.') } }catch(e){}
+A.uiReady();
 </script>
 </body>
 </html>

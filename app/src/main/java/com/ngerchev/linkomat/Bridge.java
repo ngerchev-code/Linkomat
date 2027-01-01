@@ -138,7 +138,23 @@ final class Bridge {
     }
 
     @JavascriptInterface
-    public String version() { return BuildConfig.VERSION_NAME; }
+    public String version() { return "1.0." + Updater.webVersion(a); }
+
+    /** The page started properly, so a freshly downloaded interface is kept. */
+    @JavascriptInterface
+    public void uiReady() { Updater.pageWorks(a); }
+
+    @JavascriptInterface
+    public void reloadUi() { a.runOnUiThread(a::loadPage); }
+
+    @JavascriptInterface
+    public String updateInfo() { return Updater.json(); }
+
+    @JavascriptInterface
+    public void checkUpdates() { Updater.check(a, true, a::js); }
+
+    @JavascriptInterface
+    public void installUpdate() { a.runOnUiThread(a::installUpdate); }
 
     @JavascriptInterface
     public String engine() { return Engine.version(a); }

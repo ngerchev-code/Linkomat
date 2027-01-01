@@ -5,6 +5,10 @@ plugins {
 // Every build gets a higher number, so a newer APK always installs over the older one.
 val buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
 val ytdl = "0.18.1"
+// Raise shell-version.txt whenever Java code, the manifest or a library changes: only then phones fetch a new APK.
+val shell = rootProject.file("shell-version.txt").readText().trim()
+// Only for the emulator test: a local update server and an extra processor type.
+val testServer: String? = System.getenv("TEST_SERVER")
 
 android {
     namespace = "com.ngerchev.linkomat"
@@ -17,7 +21,10 @@ android {
         versionCode = buildNumber
         versionName = "1.0.$buildNumber"
         // Phones only (64-bit and older 32-bit ARM); leaving out x86 keeps the APK smaller.
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        ndk { abiFilters += if (testServer == null) listOf("arm64-v8a", "armeabi-v7a") else listOf("x86_64") }
+        buildConfigField("int", "SHELL", shell)
+        buildConfigField("String", "UPDATE_BASE", "\"${testServer ?: "https://raw.githubusercontent.com/ngerchev-code/Linkomat/web/"}\"")
+        manifestPlaceholders["cleartext"] = testServer != null
     }
 
     // One fixed key for every build, so each new version installs over the previous one.

@@ -5,3 +5,4 @@ local.properties
 *.apk
 keystore.properties
 node_modules/
+app/src/main/assets/www/web.json

@@ -91,6 +91,13 @@ final class Store {
         return null;
     }
 
+    /** True while something is being downloaded or waits its turn. */
+    static synchronized boolean busy(Context c) {
+        load(c);
+        for (JSONObject o : items) if ("run".equals(o.optString("state")) || "queued".equals(o.optString("state"))) return true;
+        return false;
+    }
+
     static void remove(Context c, String id) {
         synchronized (Store.class) {
             JSONObject o = find(c, id);
