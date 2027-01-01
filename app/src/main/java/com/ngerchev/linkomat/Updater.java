@@ -30,7 +30,7 @@ import java.security.MessageDigest;
  */
 final class Updater {
     /** What this build offers to the page (Bridge); a page that needs more is skipped. */
-    static final int BRIDGE_API = 1;
+    static final int BRIDGE_API = 2;
 
     /** Last known state, as the page shows it: none, loading, offer, ready, installing, error. */
     private static String state = "none";

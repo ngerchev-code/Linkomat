@@ -71,6 +71,51 @@ final class Bridge {
         a.runOnUiThread(() -> Toast.makeText(a, "Текстът е копиран.", Toast.LENGTH_SHORT).show());
     }
 
+    /** A new file out of a finished one. op: cut, fit, frames, audio. */
+    @JavascriptInterface
+    public void make(String id, String op, double from, double to, int mb) {
+        JSONObject src = Store.find(a, id);
+        ArrayList<Uri> l = uris(id);
+        if (src == null || l.isEmpty()) return;
+        try {
+            JSONObject o = new JSONObject();
+            o.put("id", UUID.randomUUID().toString());
+            for (String k : new String[]{"url", "title", "by", "thumb"}) if (src.has(k)) o.put(k, src.get(k));
+            o.put("kind", op.equals("frames") ? "img" : op.equals("audio") ? "mp3" : src.optString("kind"));
+            o.put("op", op).put("from", l.get(0).toString()).put("a", from).put("b", to).put("mb", mb);
+            o.put("state", "queued").put("t", System.currentTimeMillis());
+            Store.add(a, o);
+        } catch (Exception e) { return; }
+        a.runOnUiThread(() -> DownloadService.kick(a));
+    }
+
+    @JavascriptInterface
+    public String savedText(String id, String want) {
+        String t = Engine.savedText(a, id, want);
+        return t == null ? "" : t;
+    }
+
+    /** Answers through window.onText(id, want, text or null). */
+    @JavascriptInterface
+    public void fetchText(String id, String want) {
+        new Thread(() -> {
+            String t = Engine.fetchText(a.getApplicationContext(), id, want);
+            a.js("window.onText&&window.onText(" + JSONObject.quote(id) + "," + JSONObject.quote(want) + "," + t + ")");
+        }, "text").start();
+    }
+
+    @JavascriptInterface
+    public String search(String words) { return Engine.search(a, words); }
+
+    @JavascriptInterface
+    public void copy(String t) {
+        a.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Линкомат", t));
+        a.runOnUiThread(() -> Toast.makeText(a, "Текстът е копиран.", Toast.LENGTH_SHORT).show());
+    }
+
+    @JavascriptInterface
+    public void shareText(String t) { go(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), null)); }
+
     @JavascriptInterface
     public void retry(String id) {
         Store.set(a, id, true, "state", "queued", "err", null, "detail", null, "pct", 0);
@@ -97,7 +142,7 @@ final class Bridge {
         return l;
     }
 
-    private String mime(String id) { return "mp3".equals(Store.field(a, id, "kind")) ? "audio/mpeg" : "video/mp4"; }
+    private String mime(String id) { String k = Store.field(a, id, "kind"); return k.equals("mp3") ? "audio/mpeg" : k.equals("img") ? "image/jpeg" : "video/mp4"; }
 
     @JavascriptInterface
     public void open(String id) {
@@ -135,6 +180,7 @@ final class Bridge {
             try { a.getContentResolver().delete(u, null, null); } catch (Exception ignored) { }
         }
         Store.remove(a, id);
+        Engine.dropText(a, id);
     }
 
     @JavascriptInterface

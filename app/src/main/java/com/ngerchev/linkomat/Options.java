@@ -57,5 +57,31 @@ final class Options {
         return o;
     }
 
+    /** First question: which subtitles exist. */
+    static List<String[]> captionList() {
+        List<String[]> o = new ArrayList<>();
+        add(o, "--no-playlist");
+        add(o, "-I", "1");
+        add(o, "--skip-download");
+        add(o, "--ignore-no-formats-error");
+        add(o, "--socket-timeout", "20");
+        add(o, "--print", "@@M@@%(.{language,subtitles,automatic_captions})j");
+        return o;
+    }
+
+    static List<String[]> captions(String dir, String lang, boolean auto) {
+        List<String[]> o = new ArrayList<>();
+        add(o, "-o", dir + "/t.%(ext)s");
+        add(o, "--no-playlist");
+        add(o, "-I", "1");
+        add(o, "--skip-download");
+        add(o, "--ignore-no-formats-error");
+        add(o, "--socket-timeout", "20");
+        add(o, auto ? "--write-auto-subs" : "--write-subs");
+        add(o, "--sub-langs", lang);
+        add(o, "--sub-format", "json3/vtt/srt/best");
+        return o;
+    }
+
     private static void add(List<String[]> o, String... a) { o.add(a); }
 }

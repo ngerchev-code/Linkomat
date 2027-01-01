@@ -46,7 +46,7 @@ jobs:
           import hashlib, json, os
           sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
           n = ${{ github.run_number }}
-          json.dump({"version": n, "api": 1, "shell": int(open("../shell-version.txt").read()),
+          json.dump({"version": n, "api": 2, "shell": int(open("../shell-version.txt").read()),
                      "files": [{"name": "index.html", "sha256": sha("index.html")}],
                      "apk": {"version": f"1.0.{n}", "size": os.path.getsize("../Linkomat.apk"), "sha256": sha("../Linkomat.apk"),
                              "url": f"https://github.com/${{ github.repository }}/releases/download/v1.0.{n}/Linkomat.apk"}},
