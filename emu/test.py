@@ -44,7 +44,7 @@ threading.Thread(target=http.server.ThreadingHTTPServer(('0.0.0.0',8000),functoo
 page=open('app/src/main/assets/www/index.html').read()
 try:
     sh('adb root'); time.sleep(4); sh('adb wait-for-device'); sh('adb logcat -c')
-    publish(5,2,page)
+    publish(5,3,page)
     print(sh('adb install -r A.apk',180)); adb(f'pm grant {PK} android.permission.POST_NOTIFICATIONS')
     start(); t=see('Свали MP4'); ok('1 screen opens',t,text())
     ok('1b first-run page update applied',wait(lambda:'name="good" value="5"' in prefs(),40),prefs())
@@ -54,22 +54,36 @@ try:
         r=wait(lambda:(lambda i:i and i[0]['kind']==k.lower() and i[0]['state'] in('done','fail') and i[0])(items()),150); shot('after'+k)
         ok(f'3 download {k}',r and r['state']=='done',r)
     ok('3b files in folders',True,adb('ls -laR /sdcard/Movies /sdcard/Music'))
-    for name,u in (('YouTube','https://www.youtube.com/watch?v=aqz-KE-bpKQ'),('Vimeo','https://vimeo.com/76979871'),('TikTok','https://www.tiktok.com/@nasa/video/7270402563870264619')):
-        share(u); tap('MP4'); time.sleep(1); tap('Свали MP4'); c=len(items())
-        r=wait(lambda:(lambda i:i and site(i[0]['url'],u) and i[0]['state'] in('done','fail') and i[0])(items()),240) if (site:=lambda a,b:a==b) else 0
-        res.append(('INFO real site '+name,r and r['state']=='done',json.dumps(r,ensure_ascii=False)[:1400])); print(res[-1],flush=True)
-        if not r: tap('Спри'); time.sleep(3)
-    shot('sites')
+    sh(f'ffmpeg -v error -y -f lavfi -i "testsrc2=s=1280x720:r=30:d=30,noise=alls=60:allf=t" -f lavfi -i sine=d=30 -c:v libx264 -preset ultrafast -b:v 6M -maxrate 6M -bufsize 6M -pix_fmt yuv420p -c:a aac {W}/big.mp4')
+    sh(f'ffmpeg -v error -y -i {W}/big.mp4 -c copy -f hls -hls_time 6 -hls_list_size 0 {W}/v.m3u8')
+    open(W+'/s.vtt','w').write('WEBVTT\n\n'+''.join(f'00:{i*5:02d}.000 --> 00:{i*5+4:02d}.500\nИзречение номер {i+1}.\n\n' for i in range(6)))
+    open(W+'/s.m3u8','w').write('#EXTM3U\n#EXT-X-TARGETDURATION:30\n#EXTINF:30,\ns.vtt\n#EXT-X-ENDLIST\n')
+    open(W+'/m.m3u8','w').write('#EXTM3U\n#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="s",NAME="BG",LANGUAGE="bg",URI="s.m3u8"\n#EXT-X-STREAM-INF:BANDWIDTH=6000000,RESOLUTION=1280x720,CODECS="avc1.64001f,mp4a.40.2",SUBTITLES="s"\nv.m3u8\n')
+    print('big',os.path.getsize(W+'/big.mp4'))
+    def top(): i=items(); return i[0] if i else {}
+    def done(t,op=None): return wait(lambda:(lambda o:o if o.get('op')==op and o.get('state') in('done','fail') else None)(top()),t)
+    def dims(o):
+        x=adb('content query --uri '+o['uris'][0]+' --projection _data:duration:width:height:_size'); return x.strip()
+    def tool(name): 
+        tap('Линкомат'); ok('tool open '+name, wait(lambda:tap('Инструменти'),30)); time.sleep(2); return wait(lambda:tap(name),20)
+    share('http://10.0.2.2:8000/m.m3u8'); tap('MP4'); time.sleep(1); tap('Свали MP4'); o=done(150); ok('A subtitled video',o and o['state']=='done',o)
+    tool('Какво се казва'); ok('B text shown',see('Изречение номер 6',90),text()); tap('0:05'); time.sleep(1); tap('0:10'); time.sleep(2); ok('B2 picked','Избрано: 0:05' in text(),text()[-200:])
+    tap('Изрежи момента'); o=done(150,'cut'); ok('C cut by sentence',o and o['state']=='done' and abs(o['dur']-9.75)<1.2,o); print(dims(o))
+    tool('Само звука'); o=done(100,'audio'); ok('D sound',o and o['state']=='done',o); print(dims(o))
+    share('http://10.0.2.2:8000/big.mp4'); tap('Свали MP4'); o=done(150); ok('E big',o and o['state']=='done',o)
+    tool('Събери в размер'); time.sleep(2); wait(lambda:tap('10 MB'),15); o=done(400,'fit'); ok('F fits in 10 MB',o and o['state']=='done' and 5e6<o['size']<=1e7,o); print(dims(o))
+    tool('Снимки от видеото'); o=done(150,'frames'); ok('G photos',o and o['state']=='done' and len(o['uris'])==8,o); print(adb('ls -la /sdcard/Pictures/Линкомат'))
+    share('a http://10.0.2.2:8000/clip.mp4 b http://10.0.2.2:8000/clip.mp4?2'); ok('H many links',see('Свали 2',20),text()); c=len(items()); tap('Свали 2'); ok('H2 both',wait(lambda:len(items())==c+2 and all(x['state']=='done' for x in items()[:2]),150),[x['state'] for x in items()])
     # page update
-    home(); publish(20,2,page.replace('Още няма файлове','Х').replace('<h1>Линкомат</h1>','<h1>Нова 20</h1>')); start(); see('Нова 20'); t=text(); shot('webupdate')
+    home(); publish(20,3,page.replace('Още няма файлове','Х').replace('<h1>Линкомат</h1>','<h1>Нова 20</h1>')); start(); see('Нова 20'); t=text(); shot('webupdate')
     ok('4 new page loads by itself','Нова 20' in t,t); ok('4b page kept','name="good" value="20"' in prefs(),prefs())
     adb(f'am force-stop {PK}'); start(); ok('4c still there after restart',see('Нова 20'),text())
     # broken page is dropped
-    publish(21,2,'<html><body>broken</body></html>'); home(); start(); 
+    publish(21,3,'<html><body>broken</body></html>'); home(); start(); 
     for _ in range(5): adb(f'am force-stop {PK}'); start()
     see('Свали MP4'); t=text(); ok('5 broken page is rolled back','Свали MP' in t,prefs()+t); shot('rollback')
     # apk update
-    publish(30,3,page); cnt=len(items()); home(); start(); ok('6 apk is fetched',wait(lambda:'е готова' in text() or 'Има нова' in text(),60),text())
+    publish(30,4,page); cnt=len(items()); home(); start(); ok('6 apk is fetched',wait(lambda:'е готова' in text() or 'Има нова' in text(),60),text())
     if tap('Изтегли'): wait(lambda:'е готова' in text(),90)
     shot('apkready'); tap('Инсталирай'); time.sleep(4); shot('permission'); ok('6b permission screen','settings' in adb('dumpsys activity activities | grep -m2 -i resumedActivity').lower(),text())
     adb(f'appops set {PK} REQUEST_INSTALL_PACKAGES allow'); adb('input keyevent BACK'); time.sleep(3)

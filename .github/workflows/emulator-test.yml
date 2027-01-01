@@ -20,7 +20,7 @@ jobs:
           chmod +x gradlew
           echo '{"version":2}' > app/src/main/assets/www/web.json
           GITHUB_RUN_NUMBER=10 ./gradlew -q assembleRelease && cp app/build/outputs/apk/release/app-release.apk A.apk
-          echo 3 > shell-version.txt; echo '{"version":30}' > app/src/main/assets/www/web.json
+          echo 4 > shell-version.txt; echo '{"version":30}' > app/src/main/assets/www/web.json
           GITHUB_RUN_NUMBER=11 ./gradlew -q assembleRelease && cp app/build/outputs/apk/release/app-release.apk B.apk
           sudo apt-get install -y -q ffmpeg >/dev/null
       - run: |
