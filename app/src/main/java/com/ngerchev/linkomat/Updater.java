@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageInstaller;
 import android.net.ConnectivityManager;
 import android.os.Build;
+import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -38,6 +39,8 @@ final class Updater {
     private static int pct;
     private static JSONObject apk;
     private static boolean busy;
+    /** Version of the page that is on the screen now. */
+    private static volatile int shown;
 
     private Updater() { }
 
@@ -62,6 +65,7 @@ final class Updater {
     static InputStream page(Context c) throws Exception {
         SharedPreferences p = prefs(c);
         int v = webVersion(c);
+        shown = v;
         if (v > assetVersion(c)) {
             if (p.getInt("trial", 0) == v && p.getInt("tries", 0) >= 3) p.edit().putInt("bad", v).remove("web").remove("trial").remove("tries").commit();
             else {
@@ -69,8 +73,12 @@ final class Updater {
                 return new FileInputStream(webFile(c, v));
             }
         }
+        shown = assetVersion(c);
         return c.getAssets().open("www/index.html");
     }
+
+    /** True when a newer page is already stored than the one on the screen. */
+    static boolean newerPageWaits(Context c) { return webVersion(c) > shown; }
 
     /** The page calls this once it has started properly. */
     static void pageWorks(Context c) {
@@ -101,7 +109,7 @@ final class Updater {
         }
         new Thread(() -> {
             try {
-                JSONObject m = new JSONObject(new String(get(BuildConfig.UPDATE_BASE + "web.json?t=" + System.currentTimeMillis()), "UTF-8"));
+                JSONObject m = manifest();
                 boolean web = updatePage(c, m);
                 if (web) out.send("window.onWebUpdate&&window.onWebUpdate()");
                 JSONObject a = m.optJSONObject("apk");
@@ -116,11 +124,24 @@ final class Updater {
                     if (asked && !web) out.send("window.onNoUpdate&&window.onNoUpdate(false)");
                 }
             } catch (Exception e) {
+                Log.w("Linkomat", "update check failed: " + e);
                 if (asked) out.send("window.onNoUpdate&&window.onNoUpdate(true)");
             } finally {
                 synchronized (Updater.class) { busy = false; }
             }
         }, "update").start();
+    }
+
+    /** Right after the phone wakes up the first request often fails, so it is tried three times. */
+    private static JSONObject manifest() throws Exception {
+        for (int i = 1; ; i++) {
+            try {
+                return new JSONObject(new String(get(BuildConfig.UPDATE_BASE + "web.json?t=" + System.currentTimeMillis()), "UTF-8"));
+            } catch (Exception e) {
+                if (i == 3) throw e;
+                Thread.sleep(i * 2000L);
+            }
+        }
     }
 
     private static boolean updatePage(Context c, JSONObject m) throws Exception {
@@ -232,7 +253,7 @@ final class Updater {
 
     private static HttpURLConnection open(String url) throws Exception {
         HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
-        h.setConnectTimeout(12000);
+        h.setConnectTimeout(8000);
         h.setReadTimeout(30000);
         h.setUseCaches(false);
         if (h.getResponseCode() != 200) throw new Exception("HTTP " + h.getResponseCode());
