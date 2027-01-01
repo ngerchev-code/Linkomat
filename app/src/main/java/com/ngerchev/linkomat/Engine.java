@@ -218,7 +218,7 @@ final class Engine {
         if (s.contains("is_live")) return "Няма какво да се свали. Ако е предаване на живо, опитай, след като свърши.";
         if (s.contains("drm")) return "Сайтът защитава това съдържание (DRM) и то не може да се сваля.";
         if (s.contains("unsupported url") || s.contains("is not a valid url")) return "На тази страница не намирам видео или звук.";
-        if (s.contains("not a bot") || s.contains("429") || s.contains("rate-limit") || s.contains("rate limit"))
+        if (s.contains("not a bot") || s.contains("429") || s.contains("rate-limit") || s.contains("rate limit") || s.contains("ip address is blocked"))
             return "Сайтът временно ограничава тази мрежа. Опитай след малко или смени Wi‑Fi с мобилни данни.";
         if (s.contains("private") || s.contains("log in") || s.contains("login") || s.contains("sign in") || s.contains("cookies"))
             return "Публикацията иска вход в профил. Линкомат сваля само публично съдържание.";
