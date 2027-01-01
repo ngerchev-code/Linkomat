@@ -33,14 +33,18 @@ h1{font:800 54px/.9 X,sans-serif;letter-spacing:-.5px}
 .field button{padding:0 16px;font-weight:700;min-height:54px}
 .note{min-height:24px;padding-top:6px;font-size:15px;color:#4d1630}
 .note.bad{color:#a30f22;font-weight:600}
-.go{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
-.go>div{display:flex;flex-direction:column}
-.cast{min-height:76px;font:800 44px/1 X,sans-serif;color:var(--ink);text-align:left;padding:8px 14px 4px;display:flex;justify-content:space-between;align-items:center}
-.cast svg{width:28px;height:28px}
-#mp4{background:#6b1136;color:var(--sky)}#mp3{background:var(--foam)}
-.go label{position:relative;display:block;font-size:15px;font-weight:600}
-.go select{appearance:none;width:100%;min-height:46px;padding:0 24px 0 2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%233a0520' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 4px center/12px}
-.go option{color:#3a0520;background:#fbf4ee}
+.pick{display:grid;grid-template-columns:1fr 1fr;margin-top:8px;border:2px solid var(--ink)}
+.pick button{min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600}
+.pick b{font:800 30px/1 X,sans-serif;padding-top:3px}
+.pick [aria-checked=true]{background:var(--foam);box-shadow:inset 0 -5px #6b1136}
+.qual{display:flex;align-items:center;justify-content:space-between;min-height:50px;font-weight:600}
+.qual select{appearance:none;min-height:48px;padding:0 24px 0 16px;text-align:right;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%233a0520' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 2px center/12px}
+.qual option{color:#3a0520;background:#fbf4ee}
+.dl{width:100%;min-height:72px;background:#6b1136;color:var(--sky);font:800 42px/1 X,sans-serif;display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:8px}
+.dl svg{width:32px;height:32px;flex:none}.dl span{padding-top:4px}
+.pre{display:grid;grid-template-columns:74px 1fr;gap:14px;align-items:center;margin:8px 0 12px}
+.pre .pic{background:#58cfae}.pme{display:block;font-size:15px;margin-top:3px;color:#4d1630}
+.pre.wait .pic{animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.45}}
 .wave{display:block;width:100%;height:23px;margin-top:-2px;position:relative;background:linear-gradient(var(--sky) 3px,var(--deep) 3px);flex:none}
 
 .water{flex:1;position:relative;padding:0 18px 40px}
@@ -85,12 +89,14 @@ h1{font:800 54px/.9 X,sans-serif;letter-spacing:-.5px}
   </div>
   <div class="field"><input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Линк към видео или песен" aria-label="Линк"><button id="paste">Постави</button></div>
   <p class="note" id="note" role="status"></p>
-  <div class="go">
-    <div><button class="cast" id="mp4">MP4 <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 4l17 10L7 24z" fill="currentColor"/></svg></button>
-      <label><select id="q4" aria-label="Качество на видеото"><option value="best">Най-високо качество</option><option value="1080">Видео до 1080p</option><option value="720">Видео до 720p</option><option value="480">Видео до 480p</option></select></label></div>
-    <div><button class="cast" id="mp3">MP3 <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 10v8M10.500 4v20M17 8v12M23.500 11v6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>
-      <label><select id="q3" aria-label="Качество на звука"><option value="320">Звук 320 kbps</option><option value="192">Звук 192 kbps</option><option value="128">Звук 128 kbps</option></select></label></div>
+  <div class="pre" id="pre" hidden><span class="pic" id="ppic"></span><span><span class="ti" id="pti"></span><span class="pme" id="pme"></span></span></div>
+  <div class="pick" role="radiogroup" aria-label="Формат">
+    <button role="radio" id="mp4"><b>MP4</b>Видео</button><button role="radio" id="mp3"><b>MP3</b>Само звук</button>
   </div>
+  <label class="qual"><span>Качество</span>
+    <select id="q4" aria-label="Качество на видеото"><option value="best">Най-високо</option><option value="1080">До 1080p</option><option value="720">До 720p</option><option value="480">До 480p</option></select>
+    <select id="q3" aria-label="Качество на звука"><option value="320">320 kbps</option><option value="192">192 kbps</option><option value="128">128 kbps</option></select></label>
+  <button class="dl" id="dl"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3v14M7.500 11.500L14 18l6.500-6.500M4 24.500h20" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="dlt">Свали</span></button>
 </header>
 <svg class="wave" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H400V10C367 2 333 2 300 10S233 18 200 10 133 2 100 10 33 18 0 10Z" fill="#7ff0cf"/></svg>
 <main class="water" id="water"><div id="list"></div>
@@ -111,7 +117,7 @@ h1{font:800 54px/.9 X,sans-serif;letter-spacing:-.5px}
 'use strict';
 const A = window.Android, $ = i => document.getElementById(i);
 const SITES = {youtube:'YouTube', 'youtu.be':'YouTube', tiktok:'TikTok', instagram:'Instagram', facebook:'Facebook', 'fb.watch':'Facebook', vimeo:'Vimeo', soundcloud:'SoundCloud', 'twitter':'X', 'x.com':'X', vbox7:'Vbox7', dailymotion:'Dailymotion', reddit:'Reddit'};
-let items = [], open = null, arm = null;
+let items = [], open = null, arm = null, kind = 'mp4', look = 0, looked = '', timer = 0;
 
 function site(u){ let h=''; try{ h=new URL(u).hostname.replace(/^(www|m|vm|vt)\./,'') }catch(e){}
   for(const k in SITES) if(k.includes('.') ? h===k : h.split('.').includes(k)) return SITES[k];
@@ -120,16 +126,35 @@ function pick(text){ const m=String(text||'').match(/https?:\/\/[^\s<>"']+/i);
   if(m) return m[0].replace(/[),.;!]+$/,'');
   const b=String(text||'').trim(); return /^[\w-]+(\.[\w-]+)+\/\S+$/.test(b) ? 'https://'+b : '' }
 function note(t,bad){ $('note').textContent=t||''; $('note').className='note'+(bad?' bad':'') }
-function seen(){ const u=pick($('url').value); note(u?'Намерен линк: '+site(u)+'. Избери формат.':'') }
+function seen(){
+  const u=pick($('url').value); note(u?'Намерен линк: '+site(u)+'.':'');
+  if(u===looked) return; looked=u; look++; clearTimeout(timer); A.stopInfo(); $('pre').hidden=true;
+  if(!u) return;
+  const n=look; timer=setTimeout(()=>{ preview({title:'Търся видеото…'},true); A.info(u,n) },500);
+}
+function preview(m,wait){
+  $('pre').hidden=false; $('pre').className='pre'+(wait?' wait':''); $('ppic').textContent='';
+  if(m.thumbnail&&/^https?:/.test(m.thumbnail)){ const i=new Image(); i.referrerPolicy='no-referrer'; i.alt=''; i.onerror=()=>i.remove(); i.src=m.thumbnail; $('ppic').append(i) }
+  $('pti').textContent=m.title||site(looked); $('pme').textContent=[m.uploader,dur(m.duration)].filter(Boolean).join(' · ');
+}
+window.onInfo=(n,m)=>{ if(n!==look) return;
+  if(!m){ $('pre').hidden=true; note('Няма преглед за този линк. Пробвай направо със „Свали“.'); return }
+  note(m.is_live?'Това е предаване на живо. Ще може да се свали, след като свърши.':'',m.is_live); preview(m) };
+function choose(k){ kind=k; for(const x of ['mp4','mp3']) $(x).setAttribute('aria-checked',x===k);
+  $('q4').hidden=k!=='mp4'; $('q3').hidden=k!=='mp3'; $('dlt').textContent='Свали '+k.toUpperCase(); try{ localStorage.setItem('kind',k) }catch(e){} }
 function size(b){ return b>=1e9?(b/1e9).toFixed(1).replace('.',',')+' GB':b>=1e6?(b/1e6).toFixed(b<1e7?1:0).replace('.',',')+' MB':Math.max(1,Math.round(b/1e3))+' KB' }
 function dur(s){ s=Math.round(s||0); if(!s) return ''; const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0'); return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x }
 function el(t,c,x){ const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e }
 
-function start(kind){
+function start(){
   const u=pick($('url').value);
-  if(!u){ note('Първо постави линк.',true); $('url').focus(); return }
+  if(!u){
+    const c=pick(A.clipboard());
+    if(c){ $('url').value=c; seen(); note('Взех копирания линк ('+site(c)+'). Натисни „Свали“ още веднъж.') }
+    else { note('Първо постави линк.',true); $('url').focus() }
+    return }
   A.start(u,kind,$(kind==='mp3'?'q3':'q4').value);
-  $('url').value=''; $('url').blur(); note('Започна. Можеш да излезеш, свалянето продължава.');
+  $('url').value=''; $('url').blur(); seen(); note('Свалянето започна. Можеш да излезеш, то продължава.');
   refresh(); scrollTo({top:0,behavior:'smooth'});
 }
 function refresh(){ try{ onItems(JSON.parse(A.items())) }catch(e){} }
@@ -148,9 +173,11 @@ function acts(box,o){
   const live=o.state==='run'||o.state==='queued', isOpen=open===o.id;
   if(live) b('Спри',()=>A.cancel(o.id));
   if(o.state==='fail'||o.state==='cancel'){ b('Опитай пак',()=>A.retry(o.id)); if(isOpen) b('Махни',()=>A.remove(o.id,false)) }
-  if(o.state==='done'&&isOpen){
+  if(o.state==='done'){
     if(arm===o.id){ b('Изтрий и файла',()=>A.remove(o.id,true)); b('Само от списъка',()=>A.remove(o.id,false)); b('Откажи',()=>{arm=null;draw()}) }
-    else { b('Пусни',()=>A.open(o.id)); b('Сподели',()=>A.share(o.id)); b('Изтрий',()=>{arm=o.id;draw()}) }
+    else { b('Пусни',()=>A.open(o.id)); b('Сподели',()=>A.share(o.id));
+      if(isOpen){ if(o.desc) b('Копирай текста',()=>A.copyText(o.id)); b('Изтрий',()=>{arm=o.id;draw()}) }
+      else b('Още',()=>{open=o.id;draw()}) }
   }
 }
 function fill(d,o){
@@ -162,7 +189,7 @@ function fill(d,o){
   const n=(o.uris||[]).length;
   me.textContent = run ? (o.phase||'Подготвя')+(o.pct>0&&o.pct<100?' · '+o.pct+'%':'')
     : o.state==='queued' ? 'Чака ред' : o.state==='cancel' ? 'Спряно' : o.state==='fail' ? o.err
-    : [s,dur(o.dur),size(o.size||0),n>1?n+' файла':''].filter(Boolean).join(' · ');
+    : ['Свалено',s,dur(o.dur),size(o.size||0),n>1?n+' файла':''].filter(Boolean).join(' · ');
   const bar=d.querySelector('.bar'); bar.hidden=!run; const idle=!(o.pct>0&&o.pct<100);
   bar.className='bar'+(idle?' idle':''); bar.firstChild.style.transform=idle?'':'scaleX('+o.pct/100+')';
   d.querySelector('.row').setAttribute('aria-expanded',open===o.id);
@@ -185,7 +212,8 @@ window.onEngine=fresh=>{ $('upd').disabled=false; $('upd').textContent='Обно
 $('url').oninput=seen;
 $('url').onkeydown=e=>{ if(e.key==='Enter') $('url').blur() };
 $('paste').onclick=()=>{ const u=pick(A.clipboard()); if(u){ $('url').value=u; seen() } else note('В копираното няма линк.',true) };
-$('mp4').onclick=()=>start('mp4'); $('mp3').onclick=()=>start('mp3');
+$('mp4').onclick=()=>choose('mp4'); $('mp3').onclick=()=>choose('mp3'); $('dl').onclick=start;
+{ let k=null; try{ k=localStorage.getItem('kind') }catch(e){} choose(k==='mp3'?'mp3':'mp4') }
 for(const [i,d] of [['q4','1080'],['q3','192']]){ let v=null; try{ v=localStorage.getItem(i) }catch(e){} $(i).value=v||d; $(i).onchange=()=>{ try{ localStorage.setItem(i,$(i).value) }catch(e){} } }
 $('gear').onclick=()=>{ $('sheet').hidden=false; engine(); $('ver').textContent='Линкомат '+A.version() };
 $('close').onclick=closeSheet;

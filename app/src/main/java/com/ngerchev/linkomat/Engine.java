@@ -149,7 +149,8 @@ final class Engine {
                 // Only the first entry names the item when a post holds several videos.
                 if (Store.field(c, id, "title").isEmpty())
                     Store.set(c, id, true, "title", m.optString("title"), "by", m.isNull("uploader") ? "" : m.optString("uploader"),
-                            "dur", m.optDouble("duration", 0), "thumb", m.isNull("thumbnail") ? "" : m.optString("thumbnail"));
+                            "dur", m.optDouble("duration", 0), "thumb", m.isNull("thumbnail") ? "" : m.optString("thumbnail"),
+                            "desc", m.isNull("description") ? "" : cut(m.optString("description"), 2000));
                 tick.run();
             } catch (Exception ignored) { }
             return;
@@ -176,6 +177,27 @@ final class Engine {
             }
         }
     }
+
+    /** Title, picture and length of a link as JSON, or null when the site gives nothing. Call off the main thread. */
+    static String info(Context c, String url, String process) {
+        try {
+            init(c);
+            YoutubeDLRequest r = new YoutubeDLRequest(url);
+            for (String[] o : Options.info()) {
+                if (o.length == 1) r.addOption(o[0]); else r.addOption(o[0], o[1]);
+            }
+            final String[] found = {null};
+            YoutubeDL.getInstance().execute(r, process, false, (p, eta, line) -> {
+                if (line.startsWith(META)) found[0] = line.substring(META.length());
+                return Unit.INSTANCE;
+            });
+            return found[0] == null ? null : new JSONObject(found[0]).toString();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String cut(String s, int max) { return s.length() > max ? s.substring(0, max) + "…" : s; }
 
     private static boolean wasCancelled(Context c, String id) {
         String s = Store.field(c, id, "state");

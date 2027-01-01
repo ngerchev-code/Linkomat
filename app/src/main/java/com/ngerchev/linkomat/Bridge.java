@@ -7,6 +7,8 @@ import android.net.Uri;
 import android.webkit.JavascriptInterface;
 import android.widget.Toast;
 
+import com.yausername.youtubedl_android.YoutubeDL;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -16,6 +18,7 @@ import java.util.UUID;
 /** What the interface (assets/www/index.html) can ask the phone to do. */
 final class Bridge {
     private final MainActivity a;
+    private volatile int look;   // number of the latest preview
 
     Bridge(MainActivity a) { this.a = a; }
 
@@ -38,6 +41,34 @@ final class Bridge {
             a.askNotifications();
             DownloadService.kick(a);
         });
+    }
+
+    /** Looks a link up in the background and answers through window.onInfo(number, details or null). */
+    @JavascriptInterface
+    public void info(String url, int n) {
+        stopInfo();
+        look = n;
+        new Thread(() -> {
+            String j = Engine.info(a.getApplicationContext(), url, "info-" + n);
+            if (look == n) a.js("window.onInfo&&window.onInfo(" + n + "," + j + ")");
+        }, "preview").start();
+    }
+
+    @JavascriptInterface
+    public void stopInfo() {
+        int old = look;
+        look = 0;
+        if (old != 0) new Thread(() -> {
+            try { YoutubeDL.getInstance().destroyProcessById("info-" + old); } catch (Exception ignored) { }
+        }).start();
+    }
+
+    @JavascriptInterface
+    public void copyText(String id) {
+        String t = Store.field(a, id, "desc");
+        if (t.isEmpty()) return;
+        a.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Линкомат", t));
+        a.runOnUiThread(() -> Toast.makeText(a, "Текстът е копиран.", Toast.LENGTH_SHORT).show());
     }
 
     @JavascriptInterface

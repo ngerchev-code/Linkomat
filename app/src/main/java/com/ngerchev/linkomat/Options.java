@@ -21,7 +21,7 @@ final class Options {
         add(o, "--socket-timeout", "25");
         add(o, "--retries", "5");
         add(o, "--concurrent-fragments", "4");
-        add(o, "--print", "before_dl:@@M@@%(.{title,uploader,duration,thumbnail})j");
+        add(o, "--print", "before_dl:@@M@@%(.{title,uploader,duration,thumbnail,description})j");
         add(o, "--print", "after_move:@@F@@%(filepath)s");
         add(o, "--embed-metadata");
         if (mp3) {
@@ -42,6 +42,18 @@ final class Options {
             // Repacking is instant; the second attempt re-encodes old formats that MP4 cannot hold.
             add(o, first ? "--remux-video" : "--recode-video", "mp4");
         }
+        return o;
+    }
+
+    /** Only reads title, picture and length, downloads nothing. */
+    static List<String[]> info() {
+        List<String[]> o = new ArrayList<>();
+        add(o, "--no-playlist");
+        add(o, "-I", "1");
+        add(o, "--skip-download");
+        add(o, "--ignore-no-formats-error");
+        add(o, "--socket-timeout", "15");
+        add(o, "--print", "@@M@@%(.{title,uploader,duration,thumbnail,is_live})j");
         return o;
     }
 
