@@ -92,7 +92,7 @@ public class DownloadService extends Service {
     private Notification.Builder base(String channel) {
         PendingIntent open = PendingIntent.getActivity(this, 0,
                 new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
-        return new Notification.Builder(this, channel).setSmallIcon(R.drawable.ic_notify).setColor(0xFFE8501C).setContentIntent(open);
+        return new Notification.Builder(this, channel).setSmallIcon(R.drawable.ic_notify).setColor(0xFF6B1136).setContentIntent(open);
     }
 
     private Notification live(String title, String text, int pct, boolean endless) {

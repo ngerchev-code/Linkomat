@@ -14,7 +14,7 @@
 @font-face{font-family:S;font-weight:700;src:url(fonts/sofia-sans-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
 @font-face{font-family:X;font-weight:800;src:url(fonts/sofia-sans-extra-condensed-cyrillic-800-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:X;font-weight:800;src:url(fonts/sofia-sans-extra-condensed-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
-:root{--sky:#bfd9dd;--sky2:#a9cad0;--ink:#0a2f3a;--deep:#0a2f3a;--deep2:#12414e;--line:#3d6a75;--foam:#eef5f3;--mute:#9dbcc2;--buoy:#ff6a2b;--flag:#ffd23f;--bad:#ffb199}
+:root{--sky:#7ff0cf;--sky2:#b9d8cd;--ink:#3a0520;--deep:#3a0520;--deep2:#5a1233;--line:#8c4463;--foam:#fbf4ee;--mute:#d3a9b9;--buoy:#7ff0cf;--flag:#ffd9a8;--bad:#ffb3a1}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--deep)}
 body{font:400 17px/1.4 S,sans-serif;color:var(--foam);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
@@ -29,25 +29,23 @@ h1{font:800 54px/.9 X,sans-serif;letter-spacing:-.5px}
 .gear{width:48px;height:48px;display:grid;place-items:center;margin-right:-10px}
 .field{margin-top:16px;display:flex;background:var(--foam);border-bottom:3px solid var(--ink)}
 .field input{flex:1;min-width:0;padding:16px 0 15px 14px;outline:0}
-.field input::placeholder{color:#55757d}
+.field input::placeholder{color:#7d5265}
 .field button{padding:0 16px;font-weight:700;min-height:54px}
-.note{min-height:24px;padding-top:6px;font-size:15px;color:#2d525c}
-.note.bad{color:#9a2c05;font-weight:600}
+.note{min-height:24px;padding-top:6px;font-size:15px;color:#4d1630}
+.note.bad{color:#a30f22;font-weight:600}
 .go{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
 .go>div{display:flex;flex-direction:column}
 .cast{min-height:76px;font:800 44px/1 X,sans-serif;color:var(--ink);text-align:left;padding:8px 14px 4px;display:flex;justify-content:space-between;align-items:center}
 .cast svg{width:28px;height:28px}
-#mp4{background:var(--buoy)}#mp3{background:var(--flag)}
+#mp4{background:#6b1136;color:var(--sky)}#mp3{background:var(--foam)}
 .go label{position:relative;display:block;font-size:15px;font-weight:600}
-.go select{appearance:none;width:100%;min-height:46px;padding:0 24px 0 2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230a2f3a' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 4px center/12px}
-.go option{color:#0a2f3a;background:#eef5f3}
+.go select{appearance:none;width:100%;min-height:46px;padding:0 24px 0 2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%233a0520' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 4px center/12px}
+.go option{color:#3a0520;background:#fbf4ee}
 .wave{display:block;width:100%;height:23px;margin-top:-2px;position:relative;background:linear-gradient(var(--sky) 3px,var(--deep) 3px);flex:none}
 
 .water{flex:1;position:relative;padding:0 18px 40px}
-.water::before{content:"";position:absolute;left:54px;top:-14px;bottom:0;width:1.5px;background:var(--line)}
-.water.empty::before{bottom:auto;height:74px;background:var(--mute)}
-.none{padding:56px 0 0 0;display:flex;gap:22px}
-.none svg{width:74px;flex:none}
+.none{padding:44px 0 0 0;display:flex;gap:22px}
+.none svg{width:84px;height:84px;flex:none}
 .none p{padding-top:8px;color:var(--mute);max-width:30ch}
 .none b{display:block;font:800 30px/1 X,sans-serif;color:var(--foam);margin-bottom:8px}
 
@@ -94,9 +92,9 @@ h1{font:800 54px/.9 X,sans-serif;letter-spacing:-.5px}
       <label><select id="q3" aria-label="Качество на звука"><option value="320">Звук 320 kbps</option><option value="192">Звук 192 kbps</option><option value="128">Звук 128 kbps</option></select></label></div>
   </div>
 </header>
-<svg class="wave" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H400V10C367 2 333 2 300 10S233 18 200 10 133 2 100 10 33 18 0 10Z" fill="#bfd9dd"/></svg>
+<svg class="wave" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H400V10C367 2 333 2 300 10S233 18 200 10 133 2 100 10 33 18 0 10Z" fill="#7ff0cf"/></svg>
 <main class="water" id="water"><div id="list"></div>
-  <div class="none" id="none"><svg viewBox="0 0 74 96" fill="none" aria-hidden="true"><path d="M36.700 0V12" stroke="#9dbcc2" stroke-width="1.500"/><path d="M36.700 14V50" stroke="#eef5f3" stroke-width="7" stroke-linecap="round"/><path d="M14 50H59.400L36.700 84z" fill="#ff6a2b" stroke="#ff6a2b" stroke-width="4" stroke-linejoin="round"/></svg>
+  <div class="none" id="none"><svg viewBox="16 18 68 64" fill="none" aria-hidden="true"><path d="M48 19.8A30.2 30.2 0 0 0 48 80.2" stroke="#7ff0cf" stroke-width="3.600"/><path d="M48 27.2A22.8 22.8 0 0 0 48 72.8" stroke="#7ff0cf" stroke-width="3.600"/><path d="M48 34.6A15.4 15.4 0 0 0 48 65.4" stroke="#7ff0cf" stroke-width="3.600"/><path d="M48 42A8 8 0 0 0 48 58Z" fill="#7ff0cf"/><path d="M52 18A32 32 0 0 1 52 82Z" fill="#7ff0cf"/><path d="M59 40L73 50L59 60Z" fill="#3a0520" stroke="#3a0520" stroke-width="3.500" stroke-linejoin="round"/></svg>
   <p><b>Още няма файлове</b>В YouTube, TikTok, Instagram или Facebook натисни „Споделяне“ и избери Линкомат. Или копирай линка и го постави горе.</p></div>
 </main>
 
@@ -175,7 +173,7 @@ function draw(){
   const L=$('list'), have={}; for(const c of L.children) have[c.dataset.id]=c;
   items.forEach((o,i)=>{ const d=have[o.id]||build(o); delete have[o.id]; fill(d,o); if(L.children[i]!==d) L.insertBefore(d,L.children[i]||null) });
   for(const k in have) have[k].remove();
-  $('none').hidden=items.length>0; $('water').className='water'+(items.length?'':' empty');
+  $('none').hidden=items.length>0; 
 }
 window.onItems=a=>{ items=a; draw() };
 window.onShared=t=>{ closeSheet(); const u=pick(t); $('url').value=u; u?seen():note('В споделеното няма линк.',true); scrollTo(0,0) };
