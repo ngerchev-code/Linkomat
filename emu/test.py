@@ -9,6 +9,7 @@ def shot(name): n[0]+=1; sh(f'adb exec-out screencap -p > {OUT}/{n[0]:02d}-{name
 def ok(name,c,info=''): res.append((name,bool(c),str(info)[:300])); print('PASS' if c else 'FAIL',name,str(info)[:300],flush=True)
 def nodes():
     adb('uiautomator dump /sdcard/u.xml'); x=sh('adb exec-out cat /sdcard/u.xml')
+    if 'responding' in x: adb('input keyevent BACK')
     try: return [(e.get('text') or e.get('content-desc') or '',list(map(int,re.findall(r'\d+',e.get('bounds'))))) for e in ET.fromstring(x).iter('node')]
     except Exception: return []
 def tap(t):
@@ -43,7 +44,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 threading.Thread(target=http.server.ThreadingHTTPServer(('0.0.0.0',8000),functools.partial(H,directory=W)).serve_forever,daemon=True).start()
 page=open('app/src/main/assets/www/index.html').read()
 try:
-    sh('adb root'); time.sleep(4); sh('adb wait-for-device'); sh('adb logcat -c')
+    sh('adb root'); time.sleep(4); sh('adb wait-for-device'); adb('settings put global hide_error_dialogs 1'); time.sleep(45); tap('Wait'); sh('adb logcat -c')
     publish(5,3,page)
     print(sh('adb install -r A.apk',180)); adb(f'pm grant {PK} android.permission.POST_NOTIFICATIONS')
     start(); t=see('Свали MP4'); ok('1 screen opens',t,text())
@@ -65,7 +66,7 @@ try:
     def dims(o):
         x=adb('content query --uri '+o['uris'][0]+' --projection _data:duration:width:height:_size'); return x.strip()
     def tool(name): 
-        tap('Линкомат'); ok('tool open '+name, wait(lambda:tap('Инструменти'),30)); time.sleep(2); return wait(lambda:tap(name),20)
+        ok('tool open '+name, wait(lambda:tap('Инструменти'),30)); time.sleep(2); return wait(lambda:tap(name),20)
     share('http://10.0.2.2:8000/m.m3u8'); tap('MP4'); time.sleep(1); tap('Свали MP4'); o=done(150); ok('A subtitled video',o and o['state']=='done',o)
     tool('Какво се казва'); ok('B text shown',see('Изречение номер 6',90),text()); tap('0:05'); time.sleep(1); tap('0:10'); time.sleep(2); ok('B2 picked','Избрано: 0:05' in text(),text()[-200:])
     tap('Изрежи момента'); o=done(150,'cut'); ok('C cut by sentence',o and o['state']=='done' and abs(o['dur']-9.75)<1.2,o); print(dims(o))
