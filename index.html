@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src https: http: data: file:; style-src 'unsafe-inline' file:; script-src 'unsafe-inline' file:; font-src 'self' file:; connect-src 'none'">
+<title>Линкомат</title>
+<style>
+@font-face{font-family:S;font-weight:400;src:url(fonts/sofia-sans-cyrillic-400-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:S;font-weight:400;src:url(fonts/sofia-sans-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:S;font-weight:600;src:url(fonts/sofia-sans-cyrillic-600-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:S;font-weight:600;src:url(fonts/sofia-sans-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:S;font-weight:700;src:url(fonts/sofia-sans-cyrillic-700-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:S;font-weight:700;src:url(fonts/sofia-sans-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:X;font-weight:800;src:url(fonts/sofia-sans-extra-condensed-cyrillic-800-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:X;font-weight:800;src:url(fonts/sofia-sans-extra-condensed-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+:root{--sky:#7ff0cf;--sky2:#b9d8cd;--ink:#3a0520;--deep:#3a0520;--deep2:#5a1233;--line:#8c4463;--foam:#fbf4ee;--mute:#d3a9b9;--buoy:#7ff0cf;--flag:#ffd9a8;--bad:#ffb3a1}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--deep)}
+body{font:400 17px/1.4 S,sans-serif;color:var(--foam);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit;border:0;background:none;border-radius:0}
+button:active{opacity:.75}
+:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+[hidden]{display:none!important}
+
+.air{background:var(--sky);color:var(--ink);padding:14px 18px 10px}
+.top{display:flex;align-items:flex-end;justify-content:space-between}
+h1{font:800 54px/.9 X,sans-serif;letter-spacing:-.5px}
+.gear{width:48px;height:48px;display:grid;place-items:center;margin-right:-10px}
+.field{margin-top:16px;display:flex;background:var(--foam);border-bottom:3px solid var(--ink)}
+.field input{flex:1;min-width:0;padding:16px 0 15px 14px;outline:0}
+.field input::placeholder{color:#7d5265}
+.field button{padding:0 16px;font-weight:700;min-height:54px}
+.note{min-height:24px;padding-top:6px;font-size:15px;color:#4d1630}
+.note.bad{color:#a30f22;font-weight:600}
+.pick{display:grid;grid-template-columns:1fr 1fr;margin-top:8px;border:2px solid var(--ink)}
+.pick button{min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600}
+.pick b{font:800 30px/1 X,sans-serif;padding-top:3px}
+.pick [aria-checked=true]{background:var(--foam);box-shadow:inset 0 -5px #6b1136}
+.qual{display:flex;align-items:center;justify-content:space-between;min-height:50px;font-weight:600}
+.qual select{appearance:none;min-height:48px;padding:0 24px 0 16px;text-align:right;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%233a0520' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 2px center/12px}
+.qual option{color:#3a0520;background:#fbf4ee}
+.dl{width:100%;min-height:72px;background:#6b1136;color:var(--sky);font:800 42px/1 X,sans-serif;display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:8px}
+.dl svg{width:32px;height:32px;flex:none}.dl span{padding-top:4px}
+.pre{display:grid;grid-template-columns:74px 1fr;gap:14px;align-items:center;margin:8px 0 12px}
+.pre .pic{background:#58cfae}.pme{display:block;font-size:15px;margin-top:3px;color:#4d1630}
+.pre.wait .pic{animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.45}}
+.wave{display:block;width:100%;height:23px;margin-top:-2px;position:relative;background:linear-gradient(var(--sky) 3px,var(--deep) 3px);flex:none}
+
+.water{flex:1;position:relative;padding:0 18px 40px}
+.upd{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:12px 0 12px 14px;margin:14px 0 4px;background:var(--deep2);font-weight:600;line-height:1.3}
+.upd button{flex:none;min-height:48px;padding:0 14px;font-weight:700;color:var(--sky);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.none{padding:44px 0 0 0;display:flex;gap:22px}
+.none svg{width:84px;height:84px;flex:none}
+.none p{padding-top:8px;color:var(--mute);max-width:30ch}
+.none b{display:block;font:800 30px/1 X,sans-serif;color:var(--foam);margin-bottom:8px}
+
+.it{position:relative;padding:14px 0 2px}
+.row{display:grid;grid-template-columns:74px 1fr;gap:14px;width:100%;text-align:left;align-items:start}
+.pic{width:74px;height:74px;background:var(--deep2);display:grid;place-items:center;overflow:hidden;position:relative;font:800 26px/1 X,sans-serif}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;left:0;bottom:0;font:800 17px/1 X,sans-serif;color:var(--ink);padding:3px 6px 2px;z-index:1}
+.mp3 .tag{background:var(--flag)}.mp4 .tag{background:var(--buoy)}
+.ti{font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.me{font-size:15px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
+.me.bad{color:var(--bad)}
+.bar{height:6px;background:var(--deep2);margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;transform-origin:left;transition:transform .3s}
+.mp3 .bar i{background:var(--flag)}.mp4 .bar i{background:var(--buoy)}
+.bar.idle i{width:30%;animation:drift 1.4s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(233%)}}
+.acts{display:flex;flex-wrap:wrap;margin-left:88px;gap:0 20px}
+.acts button{min-height:46px;font-weight:700;color:var(--foam);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px;text-decoration-thickness:2px}
+.det{margin:4px 0 6px 88px;font:13px/1.4 monospace;color:var(--mute);overflow-wrap:anywhere;user-select:text}
+
+.sheet{position:fixed;inset:0;background:var(--foam);color:var(--ink);z-index:5;overflow:auto;padding:14px 18px 40px}
+.sheet h2{font:800 44px/1 X,sans-serif}
+.sheet .top{align-items:center}
+.sheet section{padding:18px 0;border-bottom:1.5px solid var(--sky2)}
+.sheet h3{font-size:17px;font-weight:700;margin-bottom:4px}
+.sheet p{max-width:60ch}
+.big{margin-top:12px;min-height:50px;padding:0 18px;background:var(--ink);color:var(--foam);font-weight:700}
+.big[disabled]{opacity:.5}
+.img .tag{background:#f2b8cf}.img .bar i{background:#f2b8cf}
+.find{width:100%;min-height:52px;margin-top:16px;padding:0 14px;background:var(--deep2);color:var(--foam);outline:0;border-bottom:2px solid var(--line)}
+.find::placeholder{color:var(--mute)}
+.nohit{padding:22px 0;color:var(--mute);max-width:34ch}
+.hit{display:block;width:calc(100% - 88px);margin:8px 0 0 88px;text-align:left;font-size:16px;line-height:1.35;padding:8px 0 8px 12px;border-left:3px solid var(--sky)}
+.hit b{font-variant-numeric:tabular-nums;margin-right:6px}
+.tsub{font-weight:600;margin:6px 0 10px;overflow-wrap:anywhere}
+.opt{display:block;width:100%;text-align:left;padding:14px 0;border-top:1.5px solid var(--sky2)}
+.opt b{display:block;font-size:19px}.opt span{color:#6b4355;font-size:16px}
+.opt.bad b{color:#9c1c2e}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0 4px}
+.two label{font-weight:600}.two input{display:block;width:100%;min-height:56px;margin-top:4px;padding:0 12px;border:2px solid var(--ink);font-size:22px;font-variant-numeric:tabular-nums}
+.mbs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.mbs button{min-height:84px;border:2px solid var(--ink);text-align:left;padding:8px 14px;font-size:15px}.mbs b{display:block;font:800 34px/1 X,sans-serif}
+.seg{display:grid;grid-template-columns:54px 1fr;gap:8px;width:100%;text-align:left;padding:9px 6px;border-top:1px solid var(--sky2);line-height:1.4}
+.seg i{font-style:normal;font-size:15px;color:#6b4355;padding-top:1px;font-variant-numeric:tabular-nums}
+.seg.on{background:var(--sky)}
+.langs{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);margin:4px 0 12px}
+.langs button{min-height:48px;font-weight:600}.langs [aria-pressed=true]{background:var(--ink);color:var(--foam)}
+.tbar{position:sticky;bottom:-40px;margin:12px -18px -40px;padding:12px 18px 18px;background:var(--ink);color:var(--foam);display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}
+.tbar span{flex-basis:100%;font-weight:600}.tbar button{min-height:48px;font-weight:700;color:var(--sky);text-decoration:underline;text-underline-offset:5px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="air">
+  <div class="top"><h1>Линкомат</h1>
+    <button class="gear" id="gear" aria-label="Настройки"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 7h9M19 7h4M3 19h4M14 19h9"/><circle cx="15.5" cy="7" r="3.2"/><circle cx="10.5" cy="19" r="3.2"/></svg></button>
+  </div>
+  <div class="field"><input id="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Един или много линкове" aria-label="Линк"><button id="paste">Постави</button></div>
+  <p class="note" id="note" role="status"></p>
+  <div class="pre" id="pre" hidden><span class="pic" id="ppic"></span><span><span class="ti" id="pti"></span><span class="pme" id="pme"></span></span></div>
+  <div class="pick" role="radiogroup" aria-label="Формат">
+    <button role="radio" id="mp4"><b>MP4</b>Видео</button><button role="radio" id="mp3"><b>MP3</b>Само звук</button>
+  </div>
+  <label class="qual"><span>Качество</span>
+    <select id="q4" aria-label="Качество на видеото"><option value="best">Най-високо</option><option value="1080">До 1080p</option><option value="720">До 720p</option><option value="480">До 480p</option></select>
+    <select id="q3" aria-label="Качество на звука"><option value="320">320 kbps</option><option value="192">192 kbps</option><option value="128">128 kbps</option></select></label>
+  <button class="dl" id="dl"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3v14M7.500 11.500L14 18l6.500-6.500M4 24.500h20" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="dlt">Свали</span></button>
+</header>
+<svg class="wave" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H400V10C367 2 333 2 300 10S233 18 200 10 133 2 100 10 33 18 0 10Z" fill="#7ff0cf"/></svg>
+<main class="water" id="water"><div class="upd" id="up" hidden role="status"><span id="upt"></span><button id="upb"></button></div><input class="find" id="find" type="search" placeholder="Търси заглавие или казана дума" aria-label="Търсене" hidden><div id="list"></div><p class="nohit" id="nohit" hidden>Няма съвпадение. По казани думи се търси само във файловете, чийто текст вече си отварял.</p>
+  <div class="none" id="none"><svg viewBox="16 18 68 64" fill="none" aria-hidden="true"><path d="M48 19.8A30.2 30.2 0 0 0 48 80.2" stroke="#7ff0cf" stroke-width="3.600"/><path d="M48 27.2A22.8 22.8 0 0 0 48 72.8" stroke="#7ff0cf" stroke-width="3.600"/><path d="M48 34.6A15.4 15.4 0 0 0 48 65.4" stroke="#7ff0cf" stroke-width="3.600"/><path d="M48 42A8 8 0 0 0 48 58Z" fill="#7ff0cf"/><path d="M52 18A32 32 0 0 1 52 82Z" fill="#7ff0cf"/><path d="M59 40L73 50L59 60Z" fill="#3a0520" stroke="#3a0520" stroke-width="3.500" stroke-linejoin="round"/></svg>
+  <p><b>Още няма файлове</b>В YouTube, TikTok, Instagram или Facebook натисни „Споделяне“ и избери Линкомат. Или копирай линка и го постави горе.</p></div>
+</main>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sh">
+  <div class="top"><h2 id="sh">Настройки</h2><button class="gear" id="close" aria-label="Затвори"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="M4 4l16 16M20 4L4 20"/></svg></button></div>
+  <section><h3>Нова версия на Линкомат</h3><p>Линкомат се обновява сам. Списъкът и свалените файлове се запазват.</p><p id="ver"></p><p id="vern" role="status"></p><button class="big" id="chk">Провери за нова версия</button></section>
+  <section><h3>Двигател за сваляне</h3><p>Сайтовете се променят често. Двигателят (yt-dlp) се обновява сам на 3 дни. Ако някой сайт спре да работи, обнови го ръчно.</p><p id="eng"></p><button class="big" id="upd">Обнови само двигателя</button></section>
+  <section><h3>Къде са файловете</h3><p>MP3 се записват в Музика / Линкомат, а MP4 във Филми / Линкомат, а снимките в Снимки / Линкомат. Виждат се и в Галерия, и в музикалния плейър.</p></section>
+  <section><h3>Какво може да се сваля</h3><p>Публични видеа и звук от сайтове, които yt-dlp поддържа. Профили със заключен достъп, платени платформи и предавания на живо не се свалят.</p></section>
+  <section><h3>Права</h3><p>Сваляй свои публикации, свободно съдържание или такова, за което имаш разрешение. Условията на повечето сайтове ограничават свалянето.</p></section>
+</div>
+
+<div class="sheet" id="tool" hidden role="dialog" aria-modal="true" aria-labelledby="th">
+  <div class="top"><h2 id="th"></h2><button class="gear" id="tclose" aria-label="Затвори"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="M4 4l16 16M20 4L4 20"/></svg></button></div>
+  <p class="tsub" id="tsub"></p><div id="tbody"></div><div class="tbar" id="tbar" hidden></div>
+</div>
+
+<script>
+'use strict';
+const A = window.Android, $ = i => document.getElementById(i);
+const SITES = {youtube:'YouTube', 'youtu.be':'YouTube', tiktok:'TikTok', instagram:'Instagram', facebook:'Facebook', 'fb.watch':'Facebook', vimeo:'Vimeo', soundcloud:'SoundCloud', 'twitter':'X', 'x.com':'X', vbox7:'Vbox7', dailymotion:'Dailymotion', reddit:'Reddit'};
+let items = [], open = null, kind = 'mp4', look = 0, looked = '', timer = 0;
+
+function site(u){ let h=''; try{ h=new URL(u).hostname.replace(/^(www|m|vm|vt)\./,'') }catch(e){}
+  for(const k in SITES) if(k.includes('.') ? h===k : h.split('.').includes(k)) return SITES[k];
+  return h }
+// Every link in a text, also when a paste has glued them together.
+function picks(text){
+  const out=[]; for(const part of String(text||'').split(/(?<![=\/?&])(?=https?:\/\/)/i)){ const m=part.match(/^https?:\/\/[^\s<>"']+/i); if(m){ const u=m[0].replace(/[),.;!]+$/,''); if(!out.includes(u)) out.push(u) } }
+  if(out.length) return out.slice(0,30);
+  const b=String(text||'').trim(); return /^[\w-]+(\.[\w-]+)+\/\S+$/.test(b) ? ['https://'+b] : [] }
+function pick(text){ return picks(text)[0]||'' }
+let noteT=0;
+function note(t,bad,brief){ clearTimeout(noteT); if(brief) noteT=setTimeout(()=>note(''),7000); $('note').textContent=t||''; $('note').className='note'+(bad?' bad':'') }
+function seen(){
+  const all=picks($('url').value), many=all.length>1, u=many?'':all[0]||''; note(many?'Намерени са '+all.length+' линка. „Свали“ взема всички.':u?'Намерен линк: '+site(u)+'.':''); label(all.length);
+  if(u===looked) return; looked=u; look++; clearTimeout(timer); A.stopInfo(); $('pre').hidden=true;
+  if(!u) return;
+  const n=look; timer=setTimeout(()=>{ preview({title:'Търся видеото…'},true); A.info(u,n) },500);
+}
+function preview(m,wait){
+  $('pre').hidden=false; $('pre').className='pre'+(wait?' wait':''); $('ppic').textContent='';
+  if(m.thumbnail&&/^https?:/.test(m.thumbnail)){ const i=new Image(); i.referrerPolicy='no-referrer'; i.alt=''; i.onerror=()=>i.remove(); i.src=m.thumbnail; $('ppic').append(i) }
+  $('pti').textContent=m.title||site(looked); $('pme').textContent=[m.uploader,dur(m.duration)].filter(Boolean).join(' · ');
+}
+window.onInfo=(n,m)=>{ if(n!==look) return;
+  if(!m){ $('pre').hidden=true; note('Няма преглед за този линк. Пробвай направо със „Свали“.'); return }
+  note(m.is_live?'Това е предаване на живо. Ще може да се свали, след като свърши.':'',m.is_live); preview(m) };
+function choose(k){ kind=k; for(const x of ['mp4','mp3']) $(x).setAttribute('aria-checked',x===k);
+  $('q4').hidden=k!=='mp4'; $('q3').hidden=k!=='mp3'; label(picks($('url').value).length); try{ localStorage.setItem('kind',k) }catch(e){} }
+function label(n){ $('dlt').textContent='Свали '+(n>1?n+' × ':'')+kind.toUpperCase() }
+function size(b){ return b>=1e9?(b/1e9).toFixed(1).replace('.',',')+' GB':b>=1e6?(b/1e6).toFixed(b<1e7?1:0).replace('.',',')+' MB':Math.max(1,Math.round(b/1e3))+' KB' }
+function dur(s){ s=Math.round(s||0); if(!s) return ''; const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0'); return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x }
+function el(t,c,x){ const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e }
+
+function start(){
+  const all=picks($('url').value);
+  if(!all.length){
+    const c=picks(A.clipboard());
+    if(c.length){ $('url').value=c.join(' '); seen(); note('Взех '+(c.length>1?c.length+' копирани линка':'копирания линк ('+site(c[0])+')')+'. Натисни „Свали“ още веднъж.') }
+    else { note('Първо постави линк.',true); $('url').focus() }
+    return }
+  for(const u of all) A.start(u,kind,$(kind==='mp3'?'q3':'q4').value);
+  $('url').value=''; $('url').blur(); seen(); note('Свалянето започна. Можеш да излезеш, то продължава.',false,true);
+  refresh(); scrollTo({top:0,behavior:'smooth'});
+}
+function refresh(){ try{ onItems(JSON.parse(A.items())) }catch(e){} }
+
+function build(o){
+  const d=el('div','it '+o.kind), row=el('button','row'); d.dataset.id=o.id;
+  const pic=el('span','pic'); pic.append(document.createTextNode((site(o.url)||'?')[0].toUpperCase()), el('span','tag',o.kind==='img'?'JPG':o.kind.toUpperCase()));
+  const t=el('span'); t.append(el('span','ti'), el('div','me'));
+  const bar=el('div','bar'); bar.append(el('i')); t.append(bar);
+  row.append(pic,t); row.onclick=()=>{ const x=items.find(i=>i.id===o.id); if(x&&x.state==='done') return openTool(o.id); open=open===o.id?null:o.id; draw() };
+  d.append(row, el('div','acts'), el('div','det')); return d;
+}
+function acts(box,o){
+  const key=o.state+(open===o.id); if(box.dataset.k===key) return; box.dataset.k=key; box.textContent='';
+  const b=(x,f)=>{ const e=el('button','',x); e.onclick=f; box.append(e) };
+  const live=o.state==='run'||o.state==='queued', isOpen=open===o.id;
+  if(live) b('Спри',()=>A.cancel(o.id));
+  if(o.state==='fail'||o.state==='cancel'){ b('Опитай пак',()=>A.retry(o.id)); if(isOpen) b('Махни',()=>A.remove(o.id,false)) }
+  if(o.state==='done'){ b('Пусни',()=>A.open(o.id)); b('Сподели',()=>A.share(o.id)); b('Инструменти',()=>openTool(o.id)) }
+}
+function fill(d,o){
+  const img=d.querySelector('img');
+  if(o.thumb&&/^https?:/.test(o.thumb)&&!img){ const i=new Image(); i.referrerPolicy='no-referrer'; i.alt=''; i.onerror=()=>i.style.display='none'; i.src=o.thumb; d.querySelector('.pic').append(i) }
+  d.querySelector('.ti').textContent=o.title||site(o.url)||o.url;
+  const me=d.querySelector('.me'), s=site(o.url), run=o.state==='run';
+  me.className='me'+(o.state==='fail'?' bad':'');
+  const n=(o.uris||[]).length;
+  me.textContent = run ? (o.phase||'Подготвя')+(o.pct>0&&o.pct<100?' · '+o.pct+'%':'')
+    : o.state==='queued' ? 'Чака ред' : o.state==='cancel' ? 'Спряно' : o.state==='fail' ? o.err
+    : [{cut:'Изрязано',fit:'Смалено',frames:'Снимки',audio:'Звук от видео'}[o.op]||'Свалено',s,dur(o.dur),size(o.size||0),n>1&&o.op!=='frames'?n+' файла':''].filter(Boolean).join(' · ');
+  const bar=d.querySelector('.bar'); bar.hidden=!run; const idle=!(o.pct>0&&o.pct<100);
+  bar.className='bar'+(idle?' idle':''); bar.firstChild.style.transform=idle?'':'scaleX('+o.pct/100+')';
+  d.querySelector('.row').setAttribute('aria-expanded',open===o.id);
+  acts(d.querySelector('.acts'),o);
+  let h=d.querySelector('.hit'); const q=hits[o.id];
+  if(!q){ if(h) h.remove() } else { if(!h){ h=el('button','hit'); d.append(h) } h.textContent=''; h.append(el('b','',clock(q.s)),'„'+q.t+'“'); h.onclick=()=>openTool(o.id,'text',q) }
+  const det=d.querySelector('.det'); det.hidden=!(o.state==='fail'&&o.detail&&open===o.id); det.textContent=o.detail||'';
+}
+function draw(){
+  const L=$('list'), have={}; for(const c of L.children) have[c.dataset.id]=c;
+  const q=$('find').value.trim().toLowerCase(), show=q.length<2?items:items.filter(o=>hits[o.id]||((o.title||'')+' '+(o.by||'')+' '+site(o.url)).toLowerCase().includes(q));
+  show.forEach((o,i)=>{ const d=have[o.id]||build(o); delete have[o.id]; fill(d,o); if(L.children[i]!==d) L.insertBefore(d,L.children[i]||null) });
+  for(const k in have) have[k].remove();
+  $('none').hidden=items.length>0; $('find').hidden=items.length<3&&!q; $('nohit').hidden=!(items.length&&!show.length);
+}
+let hits={};
+$('find').oninput=()=>{ const q=$('find').value.trim(); try{ hits=q.length>1?JSON.parse(A.search(q)):{} }catch(e){ hits={} } draw() };
+window.onItems=a=>{ items=a; draw() };
+window.onShared=t=>{ closeSheet(); closeTool(); const u=picks(t); $('url').value=u.join(' '); u.length?seen():note('В споделеното няма линк.',true); scrollTo(0,0) };
+window.onBack=()=>{ if(!$('tool').hidden){ tool.view?openTool(tool.id):closeTool(); return true } if(!$('sheet').hidden){ closeSheet(); return true } if(open){ open=null; draw(); return true } return false };
+function closeSheet(){ $('sheet').hidden=true }
+
+// ---- tools for a finished file ----
+let tool={};
+function clock(s){ s=Math.floor(s||0); const h=Math.floor(s/3600); return (h?h+':'+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0') }
+function unclock(t){ const p=String(t).trim().replace(',','.').split(/[:.\s]+/).map(Number); return !String(t).trim()||p.some(isNaN)||p.length>3?NaN:p.reduce((a,b)=>a*60+b,0) }
+function closeTool(){ $('tool').hidden=true; tool={} }
+function made(msg){ closeTool(); note(msg,false,true); refresh(); scrollTo({top:0,behavior:'smooth'}) }
+function openTool(id,view,at){
+  const o=items.find(i=>i.id===id); if(!o) return closeTool();
+  tool={id,view:view||'',a:-1,b:-1}; const B=$('tbody'); B.textContent=''; $('tbar').hidden=true; $('tool').hidden=false; $('tool').scrollTop=0;
+  $('th').textContent={cut:'Изрежи част',fit:'Събери в размер',text:'Какво се казва',del:'Изтриване'}[view]||'Инструменти'; $('tsub').textContent=o.title||site(o.url);
+  const opt=(t,d,f,bad)=>{ const e=el('button','opt'+(bad?' bad':'')); e.append(el('b','',t),el('span','',d)); e.onclick=f; B.append(e) };
+  const vid=o.kind==='mp4', media=o.kind!=='img';
+  if(view==='cut') cutView(o,B); else if(view==='fit') fitView(o,B); else if(view==='text') textView(o,B,at);
+  else if(view==='del'){ opt('Изтрий и файла','Маха го от телефона и от списъка.',()=>{ closeTool(); A.remove(id,true) },true); opt('Махни само от списъка','Файлът остава в телефона.',()=>{ closeTool(); A.remove(id,false) }) }
+  else {
+    if(media&&!o.op) opt('Какво се казва','Чети видеото като текст, на български или в оригинал. Докосни изречения и изрежи точно този момент.',()=>openTool(id,'text'));
+    if(media) opt('Изрежи част','Запази само от тук до тук като нов файл.',()=>openTool(id,'cut'));
+    if(vid) opt('Събери в размер','Смали го за имейл или чат, без да гадаеш качеството.',()=>openTool(id,'fit'));
+    if(vid) opt('Снимки от видеото','8 кадъра от началото до края, готови за оферта.',()=>{ A.make(id,'frames',0,0,0); made('Вадя 8 снимки от видеото.') });
+    if(vid) opt('Само звука','Прави MP3 от вече сваленото видео.',()=>{ A.make(id,'audio',0,0,0); made('Вадя звука в MP3.') });
+    if(o.desc) opt('Копирай описанието','Текстът на публикацията от сайта.',()=>A.copyText(id));
+    opt('Изтрий','Файла или само реда от списъка.',()=>openTool(id,'del'),true);
+  }
+}
+function cutView(o,B){
+  const g=el('div','two'), f=(t,v)=>{ const l=el('label','',t), i=el('input'); i.inputMode='text'; i.value=v; i.autocomplete='off'; l.append(i); g.append(l); return i };
+  const a=f('От','0:00'), b=f('До',clock(o.dur||0)), e=el('p','note'), go=el('button','big','Изрежи');
+  B.append(el('p','','Пиши минути:секунди, например 1:20.'),g,e,go);
+  go.onclick=()=>{ const x=unclock(a.value), y=unclock(b.value), bad=isNaN(x)||isNaN(y)?'Не разбирам времето. Пиши го така: 1:20.':y<=x?'„До“ трябва да е след „От“.':'';
+    e.textContent=bad; e.className='note bad'; if(!bad){ A.make(o.id,'cut',x,y,0); made('Изрязвам '+clock(x)+' – '+clock(y)+'.') } };
+}
+function fitView(o,B){
+  B.append(el('p','','Сега е '+size(o.size||0)+'. Колко най-много да стане?')); const g=el('div','mbs');
+  for(const [m,t] of [[10,'най-лек'],[20,'за имейл'],[50,'добро качество'],[100,'почти без загуба']]){ const b=el('button'); b.append(el('b','',m+' MB'),t); b.disabled=(o.size||0)<=m*1e6&&!((o.uris||[]).length>1); if(b.disabled) b.style.opacity=.4; b.onclick=()=>{ A.make(o.id,'fit',0,0,m); made('Смалявам видеото до '+m+' MB.') }; g.append(b) }
+  B.append(g);
+}
+function textView(o,B,at){
+  tool.want=at&&at.want||tool.want||'bg'; const l=el('div','langs'), box=el('div');
+  for(const [k,t] of [['bg','Български'],['orig','Оригинал']]){ const b=el('button','',t); b.dataset.k=k; b.onclick=()=>{ tool.want=k; load() }; l.append(b) }
+  B.append(l,box); tool.box=box; tool.at=at;
+  const load=()=>{ for(const b of l.children) b.setAttribute('aria-pressed',b.dataset.k===tool.want); $('tbar').hidden=true; tool.a=tool.b=-1;
+    const t=A.savedText(o.id,tool.want); if(t) return showText(JSON.parse(t)); box.textContent=''; box.append(el('p','','Взимам текста от сайта. Може да отнеме половин минута.')); A.fetchText(o.id,tool.want) };
+  load();
+}
+window.onText=(id,want,d)=>{ if(tool.id!==id||tool.view!=='text'||tool.want!==want) return; 
+  if(d&&d.segs) return showText(d); const b=tool.box; b.textContent='';
+  b.append(el('p','',d&&d.none?(want==='bg'?'Сайтът няма български текст за това видео. Виж „Оригинал“.':'Сайтът няма субтитри за това видео. Най-често ги има в YouTube.'):'Не успях да взема текста. Провери интернета и опитай пак след малко.'));
+  if(!(d&&d.none)){ const r=el('button','big','Опитай пак'); r.onclick=()=>openTool(id,'text',{want}); b.append(r) } };
+function showText(d){
+  const b=tool.box, S=d.segs; b.textContent=''; const all=()=>S.map(x=>x.t).join(' ');
+  b.append(el('p','',(d.auto?'Автоматичен текст от сайта, възможни са грешки. ':'')+'Докосни първото и последното изречение, за да изрежеш момента.'));
+  const r=el('div','acts'); r.style.margin='0 0 8px'; for(const [t,f] of [['Копирай всичко',()=>A.copy(all())],['Сподели текста',()=>A.shareText(all())]]){ const e=el('button','',t); e.style.color='inherit'; e.onclick=f; r.append(e) } b.append(r);
+  const rows=S.map((x,i)=>{ const e=el('button','seg'); e.append(el('i','',clock(x.s)),el('span','',x.t)); e.onclick=()=>{ if(tool.a<0||tool.b>tool.a){ tool.a=tool.b=i } else if(i===tool.a) tool.a=tool.b=-1; else { const p=tool.a; tool.a=Math.min(p,i); tool.b=Math.max(p,i) } mark() }; b.append(e); return e });
+  const mark=()=>{ rows.forEach((e,i)=>e.classList.toggle('on',tool.a>=0&&i>=tool.a&&i<=tool.b)); const T=$('tbar'); T.hidden=tool.a<0; if(tool.a<0) return;
+    const x=S[tool.a].s, y=S[tool.b].e+.25, id=tool.id; T.textContent=''; T.append(el('span','','Избрано: '+clock(x)+' – '+clock(Math.ceil(y))));
+    for(const [t,f] of [['Изрежи момента',()=>{ A.make(id,'cut',x,y,0); made('Изрязвам избрания момент.') }],['Копирай',()=>A.copy(S.slice(tool.a,tool.b+1).map(k=>k.t).join(' '))]]){ const e=el('button','',t); e.onclick=f; T.append(e) } };
+  if(tool.at){ const i=S.findIndex(x=>x.s===tool.at.s); tool.at=null; if(i>=0){ tool.a=tool.b=i; mark(); rows[i].scrollIntoView({block:'center'}) } }
+}
+$('tclose').onclick=closeTool;
+function engine(extra){ const v=A.engine(); $('eng').textContent=(v?'Версия: '+v+'. ':'')+(extra||'') }
+window.onEngine=fresh=>{ $('upd').disabled=false; $('upd').textContent='Обнови само двигателя'; engine(fresh?'Обновен.':'Няма по-нова версия или няма връзка.') };
+
+function upd(u){
+  const s=u.state, mb=size(u.size||0), b=$('upb'), c=$('chk'); $('up').hidden=s==='none';
+  c.disabled=false; c.textContent='Провери за нова версия'; c.onclick=check; if(s==='none') return;
+  $('upt').textContent={loading:'Тегля версия '+u.version+' · '+u.pct+'%',offer:'Има нова версия '+u.version+' ('+mb+')',ready:'Версия '+u.version+' е готова',installing:'Инсталира версия '+u.version+'…',error:'Обновяването не се получи.'}[s]||'';
+  b.hidden=s==='loading'||s==='installing'; b.textContent={offer:'Изтегли',ready:'Инсталирай',error:'Опитай пак'}[s]||'';
+  b.onclick=()=>s==='ready'?A.installUpdate():A.checkUpdates();
+  // The same state inside Settings, where the strip on the main screen cannot be seen.
+  $('vern').textContent=$('upt').textContent; c.disabled=b.hidden; c.textContent=b.hidden?'Изчакай…':b.textContent; if(!b.hidden) c.onclick=b.onclick;
+}
+window.onUpdate=upd;
+// A new page waits if the user is in the middle of something; it then shows at the next start.
+window.onWebUpdate=()=>{ if(!$('url').value&&document.activeElement!==$('url')&&$('tool').hidden&&$('sheet').hidden){ try{ sessionStorage.setItem('fresh','1') }catch(e){} A.reloadUi() } };
+window.onNoUpdate=err=>{ $('vern').textContent=err?'Няма връзка. Опитай по-късно.':'Имаш най-новата версия.' };
+function check(){ $('vern').textContent='Проверявам…'; A.checkUpdates() }
+$('chk').onclick=check;
+
+$('url').oninput=seen;
+$('url').onpaste=e=>{ const u=picks(e.clipboardData&&e.clipboardData.getData('text')); if(u.length>1){ e.preventDefault(); $('url').value=u.join(' '); seen() } };
+$('url').onkeydown=e=>{ if(e.key==='Enter') $('url').blur() };
+$('paste').onclick=()=>{ const u=picks(A.clipboard()); if(u.length){ $('url').value=u.join(' '); seen() } else note('В копираното няма линк.',true) };
+$('mp4').onclick=()=>choose('mp4'); $('mp3').onclick=()=>choose('mp3'); $('dl').onclick=start;
+{ let k=null; try{ k=localStorage.getItem('kind') }catch(e){} choose(k==='mp3'?'mp3':'mp4') }
+for(const [i,d] of [['q4','1080'],['q3','192']]){ let v=null; try{ v=localStorage.getItem(i) }catch(e){} $(i).value=v||d; $(i).onchange=()=>{ try{ localStorage.setItem(i,$(i).value) }catch(e){} } }
+$('gear').onclick=()=>{ $('sheet').hidden=false; engine(); $('ver').textContent='Линкомат '+A.version() };
+$('close').onclick=closeSheet;
+$('upd').onclick=()=>{ $('upd').disabled=true; $('upd').textContent='Обновява…'; A.updateEngine() };
+refresh();
+try{ upd(JSON.parse(A.updateInfo())) }catch(e){}
+try{ if(sessionStorage.getItem('fresh')){ sessionStorage.removeItem('fresh'); note('Линкомат се обнови до '+A.version()+'.',false,true) } }catch(e){}
+A.uiReady();
+</script>
+</body>
+</html>
