@@ -129,11 +129,11 @@ h1{font:800 54px/.9 X,sans-serif;letter-spacing:-.5px}
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sh">
   <div class="top"><h2 id="sh">Настройки</h2><button class="gear" id="close" aria-label="Затвори"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="M4 4l16 16M20 4L4 20"/></svg></button></div>
-  <section><h3>Двигател за сваляне</h3><p>Сайтовете се променят често. Двигателят (yt-dlp) се обновява сам на 3 дни. Ако някой сайт спре да работи, обнови го ръчно.</p><p id="eng"></p><button class="big" id="upd">Обнови сега</button></section>
+  <section><h3>Нова версия на Линкомат</h3><p>Линкомат се обновява сам. Списъкът и свалените файлове се запазват.</p><p id="ver"></p><p id="vern" role="status"></p><button class="big" id="chk">Провери за нова версия</button></section>
+  <section><h3>Двигател за сваляне</h3><p>Сайтовете се променят често. Двигателят (yt-dlp) се обновява сам на 3 дни. Ако някой сайт спре да работи, обнови го ръчно.</p><p id="eng"></p><button class="big" id="upd">Обнови само двигателя</button></section>
   <section><h3>Къде са файловете</h3><p>MP3 се записват в Музика / Линкомат, а MP4 във Филми / Линкомат, а снимките в Снимки / Линкомат. Виждат се и в Галерия, и в музикалния плейър.</p></section>
   <section><h3>Какво може да се сваля</h3><p>Публични видеа и звук от сайтове, които yt-dlp поддържа. Профили със заключен достъп, платени платформи и предавания на живо не се свалят.</p></section>
   <section><h3>Права</h3><p>Сваляй свои публикации, свободно съдържание или такова, за което имаш разрешение. Условията на повечето сайтове ограничават свалянето.</p></section>
-  <section style="border:0"><h3>Версия</h3><p>Линкомат се обновява сам. Списъкът и свалените файлове се запазват.</p><p id="ver"></p><p id="vern" role="status"></p><button class="big" id="chk">Провери за нова версия</button></section>
 </div>
 
 <div class="sheet" id="tool" hidden role="dialog" aria-modal="true" aria-labelledby="th">
@@ -300,20 +300,23 @@ function showText(d){
 }
 $('tclose').onclick=closeTool;
 function engine(extra){ const v=A.engine(); $('eng').textContent=(v?'Версия: '+v+'. ':'')+(extra||'') }
-window.onEngine=fresh=>{ $('upd').disabled=false; $('upd').textContent='Обнови сега'; engine(fresh?'Обновен.':'Няма по-нова версия или няма връзка.') };
+window.onEngine=fresh=>{ $('upd').disabled=false; $('upd').textContent='Обнови само двигателя'; engine(fresh?'Обновен.':'Няма по-нова версия или няма връзка.') };
 
 function upd(u){
-  const s=u.state, mb=size(u.size||0), b=$('upb'); $('up').hidden=s==='none'; if(s==='none') return;
+  const s=u.state, mb=size(u.size||0), b=$('upb'), c=$('chk'); $('up').hidden=s==='none';
+  c.disabled=false; c.textContent='Провери за нова версия'; c.onclick=check; if(s==='none') return;
   $('upt').textContent={loading:'Тегля версия '+u.version+' · '+u.pct+'%',offer:'Има нова версия '+u.version+' ('+mb+')',ready:'Версия '+u.version+' е готова',installing:'Инсталира версия '+u.version+'…',error:'Обновяването не се получи.'}[s]||'';
   b.hidden=s==='loading'||s==='installing'; b.textContent={offer:'Изтегли',ready:'Инсталирай',error:'Опитай пак'}[s]||'';
   b.onclick=()=>s==='ready'?A.installUpdate():A.checkUpdates();
-  $('vern').textContent='';
+  // The same state inside Settings, where the strip on the main screen cannot be seen.
+  $('vern').textContent=$('upt').textContent; c.disabled=b.hidden; c.textContent=b.hidden?'Изчакай…':b.textContent; if(!b.hidden) c.onclick=b.onclick;
 }
 window.onUpdate=upd;
 // A new page waits if the user is in the middle of something; it then shows at the next start.
 window.onWebUpdate=()=>{ if(!$('url').value&&document.activeElement!==$('url')&&$('tool').hidden&&$('sheet').hidden){ try{ sessionStorage.setItem('fresh','1') }catch(e){} A.reloadUi() } };
 window.onNoUpdate=err=>{ $('vern').textContent=err?'Няма връзка. Опитай по-късно.':'Имаш най-новата версия.' };
-$('chk').onclick=()=>{ $('vern').textContent='Проверявам…'; A.checkUpdates() };
+function check(){ $('vern').textContent='Проверявам…'; A.checkUpdates() }
+$('chk').onclick=check;
 
 $('url').oninput=seen;
 $('url').onpaste=e=>{ const u=picks(e.clipboardData&&e.clipboardData.getData('text')); if(u.length>1){ e.preventDefault(); $('url').value=u.join(' '); seen() } };
