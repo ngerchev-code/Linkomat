@@ -22,17 +22,17 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --stacktrace
-          cp app/build/outputs/apk/release/app-release.apk Link2Media.apk
+          cp app/build/outputs/apk/release/app-release.apk Linkomat.apk
       - name: Keep the APK
         uses: actions/upload-artifact@v4
         with:
-          name: Link2Media-apk
-          path: Link2Media.apk
+          name: Linkomat-apk
+          path: Linkomat.apk
       - name: Publish release
         if: github.ref == 'refs/heads/main'
         run: |
-          gh release create "v1.0.${{ github.run_number }}" Link2Media.apk \
-            --title "Link2Media 1.0.${{ github.run_number }}" \
+          gh release create "v1.0.${{ github.run_number }}" Linkomat.apk \
+            --title "Линкомат 1.0.${{ github.run_number }}" \
             --notes "$(git log -1 --pretty=%s)" --latest
         env:
           GH_TOKEN: ${{ github.token }}

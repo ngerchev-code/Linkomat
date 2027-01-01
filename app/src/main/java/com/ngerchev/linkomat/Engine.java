@@ -1,4 +1,4 @@
-package com.ngerchev.link2media;
+package com.ngerchev.linkomat;
 
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -53,7 +53,7 @@ final class Engine {
 
     /** Sites change often; the engine replaces itself with the newest official yt-dlp. */
     static synchronized boolean update(Context c, long notWithin, boolean nightly) {
-        SharedPreferences p = c.getSharedPreferences("link2media", 0);
+        SharedPreferences p = c.getSharedPreferences("linkomat", 0);
         String key = nightly ? "upd_nightly" : "upd";
         if (System.currentTimeMillis() - p.getLong(key, 0) < notWithin) return false;
         try {
@@ -199,7 +199,7 @@ final class Engine {
         if (s.contains("not a bot") || s.contains("429") || s.contains("rate-limit") || s.contains("rate limit"))
             return "Сайтът временно ограничава тази мрежа. Опитай след малко или смени Wi‑Fi с мобилни данни.";
         if (s.contains("private") || s.contains("log in") || s.contains("login") || s.contains("sign in") || s.contains("cookies"))
-            return "Публикацията иска вход в профил. Link2Media сваля само публично съдържание.";
+            return "Публикацията иска вход в профил. Линкомат сваля само публично съдържание.";
         if (s.contains("not available") || s.contains("unavailable") || s.contains("404") || s.contains("removed"))
             return "Видеото е изтрито или не е достъпно от България.";
         return "Сайтът не даде файла. Опитай пак или обнови двигателя от настройките.";
@@ -217,7 +217,7 @@ final class Engine {
         ContentValues v = new ContentValues();
         v.put(MediaStore.MediaColumns.DISPLAY_NAME, f.getName());
         v.put(MediaStore.MediaColumns.MIME_TYPE, mp3 ? "audio/mpeg" : "video/mp4");
-        v.put(MediaStore.MediaColumns.RELATIVE_PATH, (mp3 ? Environment.DIRECTORY_MUSIC : Environment.DIRECTORY_MOVIES) + "/Link2Media");
+        v.put(MediaStore.MediaColumns.RELATIVE_PATH, (mp3 ? Environment.DIRECTORY_MUSIC : Environment.DIRECTORY_MOVIES) + "/Линкомат");
         v.put(MediaStore.MediaColumns.IS_PENDING, 1);
         Uri base = mp3 ? MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
                 : MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);

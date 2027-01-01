@@ -1,4 +1,4 @@
-package com.ngerchev.link2media;
+package com.ngerchev.linkomat;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -38,7 +38,7 @@ public class DownloadService extends Service {
 
     @Override
     public int onStartCommand(Intent i, int flags, int startId) {
-        startForeground(LIVE, live("Link2Media", "Подготвя", 0, true), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+        startForeground(LIVE, live("Линкомат", "Подготвя", 0, true), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         synchronized (this) {
             if (worker == null) {
                 worker = new Thread(this::work, "downloads");
@@ -73,7 +73,7 @@ public class DownloadService extends Service {
         String t = Store.field(this, id, "title");
         int p = 0;
         try { p = Integer.parseInt(Store.field(this, id, "pct")); } catch (NumberFormatException ignored) { }
-        getSystemService(NotificationManager.class).notify(LIVE, live(t.isEmpty() ? "Link2Media" : t, Store.field(this, id, "phase"), p, p == 0 || p == 100));
+        getSystemService(NotificationManager.class).notify(LIVE, live(t.isEmpty() ? "Линкомат" : t, Store.field(this, id, "phase"), p, p == 0 || p == 100));
     }
 
     private void finished(String id) {
@@ -82,8 +82,8 @@ public class DownloadService extends Service {
         if (!ok && !"fail".equals(state)) return;
         String t = Store.field(this, id, "title");
         Notification n = base("done")
-                .setContentTitle(t.isEmpty() ? "Link2Media" : t)
-                .setContentText(ok ? ("mp3".equals(Store.field(this, id, "kind")) ? "MP3 е в Музика / Link2Media" : "MP4 е във Филми / Link2Media")
+                .setContentTitle(t.isEmpty() ? "Линкомат" : t)
+                .setContentText(ok ? ("mp3".equals(Store.field(this, id, "kind")) ? "MP3 е в Музика / Линкомат" : "MP4 е във Филми / Линкомат")
                         : Store.field(this, id, "err"))
                 .setAutoCancel(true).build();
         getSystemService(NotificationManager.class).notify(id.hashCode(), n);

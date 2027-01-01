@@ -1,4 +1,4 @@
-package com.ngerchev.link2media;
+package com.ngerchev.linkomat;
 
 import android.content.Context;
 
@@ -22,7 +22,7 @@ final class Store {
         if (items != null) return;
         items = new ArrayList<>();
         try {
-            JSONArray a = new JSONArray(c.getSharedPreferences("link2media", 0).getString("items", "[]"));
+            JSONArray a = new JSONArray(c.getSharedPreferences("linkomat", 0).getString("items", "[]"));
             for (int i = 0; i < a.length(); i++) {
                 JSONObject o = a.getJSONObject(i);
                 // The process died in the middle of this one.
@@ -36,7 +36,7 @@ final class Store {
     }
 
     private static void save(Context c) {
-        c.getSharedPreferences("link2media", 0).edit().putString("items", new JSONArray(items).toString()).apply();
+        c.getSharedPreferences("linkomat", 0).edit().putString("items", new JSONArray(items).toString()).apply();
     }
 
     private static void changed() {

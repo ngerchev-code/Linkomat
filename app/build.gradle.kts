@@ -7,11 +7,11 @@ val buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
 val ytdl = "0.18.1"
 
 android {
-    namespace = "com.ngerchev.link2media"
+    namespace = "com.ngerchev.linkomat"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.ngerchev.link2media"
+        applicationId = "com.ngerchev.linkomat"
         minSdk = 29
         targetSdk = 34
         versionCode = buildNumber
@@ -23,9 +23,9 @@ android {
     // One fixed key for every build, so each new version installs over the previous one.
     signingConfigs {
         create("fixed") {
-            storeFile = rootProject.file("app/link2media.keystore")
+            storeFile = rootProject.file("app/linkomat.keystore")
             storePassword = "android"
-            keyAlias = "link2media"
+            keyAlias = "linkomat"
             keyPassword = "android"
         }
     }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src https: http: data: file:; style-src 'unsafe-inline' file:; script-src 'unsafe-inline' file:; font-src 'self' file:; connect-src 'none'">
-<title>Link2Media</title>
+<title>Линкомат</title>
 <style>
 @font-face{font-family:S;font-weight:400;src:url(fonts/sofia-sans-cyrillic-400-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:S;font-weight:400;src:url(fonts/sofia-sans-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
@@ -82,7 +82,7 @@ h1{font:800 54px/.9 X,sans-serif;letter-spacing:-.5px}
 </head>
 <body>
 <header class="air">
-  <div class="top"><h1>Link2Media</h1>
+  <div class="top"><h1>Линкомат</h1>
     <button class="gear" id="gear" aria-label="Настройки"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 7h9M19 7h4M3 19h4M14 19h9"/><circle cx="15.5" cy="7" r="3.2"/><circle cx="10.5" cy="19" r="3.2"/></svg></button>
   </div>
   <div class="field"><input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Линк към видео или песен" aria-label="Линк"><button id="paste">Постави</button></div>
@@ -97,13 +97,13 @@ h1{font:800 54px/.9 X,sans-serif;letter-spacing:-.5px}
 <svg class="wave" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H400V10C367 2 333 2 300 10S233 18 200 10 133 2 100 10 33 18 0 10Z" fill="#bfd9dd"/></svg>
 <main class="water" id="water"><div id="list"></div>
   <div class="none" id="none"><svg viewBox="0 0 74 96" fill="none" aria-hidden="true"><path d="M36.700 0V12" stroke="#9dbcc2" stroke-width="1.500"/><path d="M36.700 14V50" stroke="#eef5f3" stroke-width="7" stroke-linecap="round"/><path d="M14 50H59.400L36.700 84z" fill="#ff6a2b" stroke="#ff6a2b" stroke-width="4" stroke-linejoin="round"/></svg>
-  <p><b>Още няма файлове</b>В YouTube, TikTok, Instagram или Facebook натисни „Споделяне“ и избери Link2Media. Или копирай линка и го постави горе.</p></div>
+  <p><b>Още няма файлове</b>В YouTube, TikTok, Instagram или Facebook натисни „Споделяне“ и избери Линкомат. Или копирай линка и го постави горе.</p></div>
 </main>
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sh">
   <div class="top"><h2 id="sh">Настройки</h2><button class="gear" id="close" aria-label="Затвори"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="M4 4l16 16M20 4L4 20"/></svg></button></div>
   <section><h3>Двигател за сваляне</h3><p>Сайтовете се променят често. Двигателят (yt-dlp) се обновява сам на 3 дни. Ако някой сайт спре да работи, обнови го ръчно.</p><p id="eng"></p><button class="big" id="upd">Обнови сега</button></section>
-  <section><h3>Къде са файловете</h3><p>MP3 се записват в Музика / Link2Media, а MP4 във Филми / Link2Media. Виждат се и в Галерия, и в музикалния плейър.</p></section>
+  <section><h3>Къде са файловете</h3><p>MP3 се записват в Музика / Линкомат, а MP4 във Филми / Линкомат. Виждат се и в Галерия, и в музикалния плейър.</p></section>
   <section><h3>Какво може да се сваля</h3><p>Публични видеа и звук от сайтове, които yt-dlp поддържа. Профили със заключен достъп, платени платформи и предавания на живо не се свалят.</p></section>
   <section><h3>Права</h3><p>Сваляй свои публикации, свободно съдържание или такова, за което имаш разрешение. Условията на повечето сайтове ограничават свалянето.</p></section>
   <section style="border:0"><p id="ver"></p></section>
@@ -189,7 +189,7 @@ $('url').onkeydown=e=>{ if(e.key==='Enter') $('url').blur() };
 $('paste').onclick=()=>{ const u=pick(A.clipboard()); if(u){ $('url').value=u; seen() } else note('В копираното няма линк.',true) };
 $('mp4').onclick=()=>start('mp4'); $('mp3').onclick=()=>start('mp3');
 for(const [i,d] of [['q4','1080'],['q3','192']]){ let v=null; try{ v=localStorage.getItem(i) }catch(e){} $(i).value=v||d; $(i).onchange=()=>{ try{ localStorage.setItem(i,$(i).value) }catch(e){} } }
-$('gear').onclick=()=>{ $('sheet').hidden=false; engine(); $('ver').textContent='Link2Media '+A.version() };
+$('gear').onclick=()=>{ $('sheet').hidden=false; engine(); $('ver').textContent='Линкомат '+A.version() };
 $('close').onclick=closeSheet;
 $('upd').onclick=()=>{ $('upd').disabled=true; $('upd').textContent='Обновява…'; A.updateEngine() };
 refresh();

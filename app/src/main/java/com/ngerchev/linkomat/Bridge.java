@@ -1,4 +1,4 @@
-package com.ngerchev.link2media;
+package com.ngerchev.linkomat;
 
 import android.content.ClipData;
 import android.content.ClipboardManager;
