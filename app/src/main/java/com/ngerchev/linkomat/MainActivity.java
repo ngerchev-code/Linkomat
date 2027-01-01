@@ -46,6 +46,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView v, String url) {
                 ready = true;
                 deliver();
+                if (Updater.newerPageWaits(MainActivity.this)) eval("window.onWebUpdate&&window.onWebUpdate()");
             }
 
             /** The page and its fonts come from the app itself; nothing at this address goes to the network. */

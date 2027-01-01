@@ -127,7 +127,8 @@ function site(u){ let h=''; try{ h=new URL(u).hostname.replace(/^(www|m|vm|vt)\.
 function pick(text){ const m=String(text||'').match(/https?:\/\/[^\s<>"']+/i);
   if(m) return m[0].replace(/[),.;!]+$/,'');
   const b=String(text||'').trim(); return /^[\w-]+(\.[\w-]+)+\/\S+$/.test(b) ? 'https://'+b : '' }
-function note(t,bad){ $('note').textContent=t||''; $('note').className='note'+(bad?' bad':'') }
+let noteT=0;
+function note(t,bad,brief){ clearTimeout(noteT); if(brief) noteT=setTimeout(()=>note(''),7000); $('note').textContent=t||''; $('note').className='note'+(bad?' bad':'') }
 function seen(){
   const u=pick($('url').value); note(u?'Намерен линк: '+site(u)+'.':'');
   if(u===looked) return; looked=u; look++; clearTimeout(timer); A.stopInfo(); $('pre').hidden=true;
@@ -156,7 +157,7 @@ function start(){
     else { note('Първо постави линк.',true); $('url').focus() }
     return }
   A.start(u,kind,$(kind==='mp3'?'q3':'q4').value);
-  $('url').value=''; $('url').blur(); seen(); note('Свалянето започна. Можеш да излезеш, то продължава.');
+  $('url').value=''; $('url').blur(); seen(); note('Свалянето започна. Можеш да излезеш, то продължава.',false,true);
   refresh(); scrollTo({top:0,behavior:'smooth'});
 }
 function refresh(){ try{ onItems(JSON.parse(A.items())) }catch(e){} }
@@ -235,7 +236,7 @@ $('close').onclick=closeSheet;
 $('upd').onclick=()=>{ $('upd').disabled=true; $('upd').textContent='Обновява…'; A.updateEngine() };
 refresh();
 try{ upd(JSON.parse(A.updateInfo())) }catch(e){}
-try{ if(sessionStorage.getItem('fresh')){ sessionStorage.removeItem('fresh'); note('Линкомат се обнови до '+A.version()+'.') } }catch(e){}
+try{ if(sessionStorage.getItem('fresh')){ sessionStorage.removeItem('fresh'); note('Линкомат се обнови до '+A.version()+'.',false,true) } }catch(e){}
 A.uiReady();
 </script>
 </body>
